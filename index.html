@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AVFX Connect | Employee Dashboard</title>
+<style>
+:root{--red:#c53227;--red-dark:#a9231b;--red-light:#fff0ee;--bg:#f5f6f8;--text:#252525;--muted:#777f89;--border:#e8e9ed;--green:#16834b;--orange:#d88721;--blue:#3478d4}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,Helvetica,sans-serif}
+body{background:var(--bg);color:var(--text);min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.hidden{display:none!important}
+/* login */
+#loginScreen{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-box{width:100%;max-width:420px;background:#fff;border-radius:12px;padding:36px;box-shadow:0 5px 25px rgba(0,0,0,.08)}
+.login-box h1{color:var(--red);text-align:center;font-size:26px;letter-spacing:1px}
+.login-box .sub{text-align:center;color:var(--muted);font-size:13px;margin:6px 0 24px}
+.login-box h2{font-size:20px;margin-bottom:18px}
+.msg{padding:10px;border-radius:6px;font-size:13px;margin-bottom:14px;background:#fff0ef;border:1px solid #f5c2c0;color:#b42318}
+.switch{text-align:center;font-size:13px;color:var(--muted);margin-top:18px}.switch a{color:var(--red);font-weight:700;text-decoration:none}
+label{display:block;font-size:12px;font-weight:700;color:#444;margin-bottom:6px}
+.field{margin-bottom:14px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #ddd;border-radius:7px;outline:none;font-size:13px;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,50,40,.1)}
+input[readonly]#loginEmail{background:#f5f6f8;color:#555}
+textarea{resize:vertical;min-height:80px}
+.btn{border:0;border-radius:8px;padding:11px 18px;font-size:13px;font-weight:700;background:var(--red);color:#fff;transition:.15s}
+.btn:hover{background:var(--red-dark)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.light{background:#fff;color:var(--text);border:1px solid var(--border)}.btn.light:hover{background:#f6f6f6}
+.btn.green{background:var(--green)}.btn.green:hover{background:#106c3d}
+.btn.small{padding:6px 11px;font-size:11px}.btn.full{width:100%}
+/* layout */
+.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:20;transition:transform .25s}
+.brand{height:76px;display:flex;align-items:center;padding:0 23px;border-bottom:1px solid var(--border)}
+.brand-mark{width:38px;height:38px;border-radius:10px;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:800;margin-right:10px}
+.brand-name{font-size:18px;font-weight:800;color:var(--red)}.brand-sub{font-size:10px;color:var(--muted);margin-top:3px}
+.nav{padding:22px 12px;flex:1;overflow-y:auto}
+.nav button{width:100%;border:0;background:none;color:#5e6570;padding:12px 13px;border-radius:8px;display:flex;align-items:center;gap:13px;font-size:13px;margin-bottom:4px;text-align:left}
+.nav button:hover{background:#faf1f0;color:var(--red)}
+.nav button.active{background:var(--red-light);color:var(--red);font-weight:700}
+.nav .ic{width:20px;text-align:center;font-size:16px}
+.main{margin-left:245px;min-height:100vh}
+.topbar{height:76px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:10}
+.menu-toggle{display:none;border:0;background:none;font-size:23px;margin-right:12px}
+.crumb{font-size:12px;color:var(--muted)}.crumb b{display:block;color:var(--text);font-size:14px;margin-top:4px}
+.profile{display:flex;align-items:center;gap:10px}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--red-light);color:var(--red);display:grid;place-items:center;font-weight:700;font-size:13px}
+.profile b{font-size:12px;display:block}.profile span{font-size:10px;color:var(--muted)}
+.content{padding:30px;max-width:1400px;margin:auto}
+.page{display:none}.page.active{display:block}
+.heading{margin-bottom:22px}.heading h1{font-size:24px;margin-bottom:6px}.heading p{font-size:13px;color:var(--muted)}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.cols{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:start}
+.card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:20px}
+.stat .l{font-size:12px;color:var(--muted)}.stat .v{font-size:28px;font-weight:700;margin-top:10px}.stat .f{font-size:11px;color:#969ba3;margin-top:4px}
+.panel{background:#fff;border:1px solid var(--border);border-radius:10px;margin-bottom:20px;overflow:hidden}
+.ph{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ph h3{font-size:14px}.ph p{font-size:11px;color:var(--muted);margin-top:4px}.pb{padding:20px}
+/* clock card */
+.clock{text-align:center;padding:30px 20px}
+.clock .time{font-size:46px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.clock .day{font-size:13px;color:var(--muted);margin:6px 0 20px}
+.clock .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.clock .actions .btn{min-width:150px;padding:14px}
+.clock .info{display:flex;justify-content:center;gap:34px;margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
+.clock .info div{font-size:11px;color:var(--muted)}.clock .info b{display:block;font-size:16px;color:var(--text);margin-top:5px}
+.badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;text-transform:capitalize}
+.badge.green{background:#e9f7ed;color:var(--green)}.badge.red{background:#fff0ef;color:#b42318}.badge.orange{background:#fff5e5;color:var(--orange)}.badge.gray{background:#eef0f3;color:#666}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:12px 16px;background:#fafafa;color:var(--muted);font-size:11px;white-space:nowrap}
+td{padding:13px 16px;border-top:1px solid var(--border)}
+.scroll{overflow-x:auto}.empty{text-align:center;color:var(--muted);padding:26px!important}
+.balances{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.bal{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px}
+.bal .n{font-size:12px;color:var(--muted)}.bal .v{font-size:24px;font-weight:700;margin:6px 0 2px}.bal .f{font-size:10px;color:#969ba3}
+.form2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.form2 .wide{grid-column:1/-1}
+.hol{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--border)}.hol:first-child{border-top:0;padding-top:0}
+.hd{width:52px;height:52px;border-radius:10px;background:var(--red-light);color:var(--red);display:grid;place-items:center;text-align:center;flex-shrink:0}
+.hd b{font-size:18px;display:block;line-height:1}.hd span{font-size:10px;text-transform:uppercase}
+.hol.past{opacity:.5}.hol .n{font-weight:700;font-size:13px}.hol .d{font-size:11px;color:var(--muted);margin-top:3px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.hgrid .hol{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px}
+.pf{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.pf small{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}.pf span{font-size:13px;font-weight:700;word-break:break-word}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;z-index:60}
+.mbox{background:#fff;border-radius:12px;width:100%;max-width:720px;overflow:hidden}
+.mhead{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--border)}
+.mhead b{font-size:14px}.mhead button{border:0;background:none;font-size:20px;color:var(--muted)}
+.mbox iframe{width:100%;height:min(420px,55vh);border:0;display:block;background:#eef0f3}
+.mfoot{padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.toast{position:fixed;right:22px;bottom:22px;background:#252525;color:#fff;padding:13px 18px;border-radius:8px;font-size:13px;opacity:0;transform:translateY(12px);transition:.25s;pointer-events:none;z-index:99}
+.toast.show{opacity:1;transform:none}
+.loading{position:fixed;inset:0;background:#fff;display:grid;place-items:center;z-index:50;color:var(--muted);font-size:14px}
+/* team + department tree */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.tcard{background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px;display:flex;gap:12px}
+.tcard .avatar{width:44px;height:44px;flex-shrink:0;font-size:15px}
+.tcard b{font-size:13px;display:block}
+.tcard .p{font-size:11px;color:var(--muted);margin:2px 0 8px}
+.tcard .row{font-size:11px;color:#555;margin-top:3px;word-break:break-word}
+.tcard .tag{float:right;margin-left:6px;font-size:10px;padding:3px 8px}
+.tcard.me{border-color:var(--red);background:var(--red-light)}
+.tree{overflow-x:auto}
+.tree ul{list-style:none;margin:0;padding-left:26px}
+.tree>ul{padding-left:0}
+.tree li{position:relative;padding:6px 0 6px 18px}
+.tree>ul>li{padding-left:0}
+.tree ul ul>li::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1px solid #d5d8de}
+.tree ul ul>li::after{content:"";position:absolute;left:0;top:24px;width:14px;border-top:1px solid #d5d8de}
+.tree ul ul>li:last-child::before{bottom:auto;height:25px}
+.tn{display:inline-block;background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 12px;min-width:150px}
+.tn b{display:block;font-size:12px}.tn span{font-size:10px;color:var(--muted)}
+.tn.me{border-color:var(--red);background:var(--red-light)}
+.tn.root{background:var(--red);color:#fff;border-color:var(--red)}.tn.root span{color:#ffd9d5}
+.tn.dept{background:#fafafa;border-style:dashed}
+/* manager approvals */
+.nav .cnt{margin-left:auto;font-size:10px;padding:2px 8px}
+.btn.reject{background:#fff;color:#b42318;border:1px solid #f5c2c0}.btn.reject:hover{background:#fff0ef}
+.act{display:flex;gap:6px}
+.sub-note{font-size:10px;color:var(--muted);margin-top:4px}
+.tcard .st{margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;line-height:2}
+.st-time{color:var(--muted);font-size:10px}
+.tcard>div:last-child{min-width:0;flex:1}
+.loc{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:9px 10px;background:#fafbfc;border:1px solid var(--border);border-radius:8px;cursor:pointer}
+.loc .pin{font-size:15px;line-height:1.3}
+.loc>div{min-width:0;flex:1}
+.loc b{display:block;color:#a8392a;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.loc small{display:block;color:#9aa0a8;font-size:11px;margin-top:3px}
+.loc:hover{border-color:#d9b7b2}
+.loc.cell{margin:0;padding:0;background:none;border:0;max-width:260px;min-width:170px}
+/* MY DOCUMENTS */
+.docs-upload{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:end}
+.docs-upload .field{margin-bottom:0}
+.docs-upload input[type=file]{padding:9px 10px}
+.docs-progress{grid-column:1/-1;font-size:12px;color:var(--red);font-weight:700;min-height:14px}
+.doc-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}
+.doc-row:first-child{border-top:0;padding-top:0}
+.doc-icon{width:40px;height:40px;border-radius:8px;background:var(--red-light);color:var(--red);display:grid;place-items:center;font-size:10px;font-weight:700;flex:none}
+.doc-info{flex:1;min-width:0}
+.doc-name{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.doc-actions{display:flex;gap:6px;flex:none}
+@media(max-width:560px){.docs-upload{grid-template-columns:1fr}.doc-row{flex-wrap:wrap}.doc-actions{width:100%}.doc-actions .btn{flex:1}}
+/* BIRTHDAYS + ANNIVERSARIES */
+.cel-list{max-height:340px;overflow-y:auto}
+.cel{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--border)}
+.cel:first-child{border-top:0;padding-top:0}
+.cel .avatar{width:38px;height:38px;flex-shrink:0;font-size:13px}
+.cel>div:nth-child(2){min-width:0;flex:1}
+.cel .n{font-weight:700;font-size:13px}
+.cel .d{font-size:11px;color:var(--muted);margin-top:3px}
+.cel .r{margin-left:auto;text-align:right;flex-shrink:0}
+.cel .r small{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.cel.today{background:var(--red-light);border-radius:8px;padding:11px 10px;border-top-color:transparent}
+/* NOTICE BOARD */
+.notice{border-top:1px solid var(--border);padding:16px 20px}
+.notice:first-child{border-top:0}
+.notice.pinned{background:#fffaf0}
+.notice .nh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.notice .nh b{font-size:14px}
+.notice .nh small{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.notice .nt{font-size:13px;line-height:1.55;margin-top:8px;white-space:pre-wrap;word-break:break-word}
+.n-imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:12px}
+.n-imgs a{display:block;height:110px;border-radius:8px;overflow:hidden;background:#eef0f3;border:1px solid var(--border);cursor:zoom-in}
+.n-imgs img{width:100%;height:100%;object-fit:cover;display:block}
+.n-files{margin-top:10px}
+.n-files .doc-row{padding:8px 0}
+#noticeForm{border-bottom:1px solid var(--border);background:#fafbfc}
+/* COMPANY FEED */
+.composer{display:flex;gap:12px}
+.composer .avatar{width:42px;height:42px;flex-shrink:0}
+.composer-body{flex:1;min-width:0}
+.composer textarea{min-height:70px}
+.composer-actions{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.composer-actions label{display:inline-block;margin:0;cursor:pointer}
+.composer-actions .grow{flex:1;min-width:0;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-top:10px}
+.prev-grid .pv{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+.prev-grid img{width:100%;height:100%;object-fit:cover;display:block}
+.prev-grid .rm{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:12px;line-height:1}
+.prev-grid .pv{cursor:grab}
+.prev-grid .pv.drag{opacity:.4}
+.prev-grid .pv.over{outline:2px solid var(--red);outline-offset:-2px}
+.prev-grid .pv .num{position:absolute;top:4px;left:4px;background:rgba(0,0,0,.65);color:#fff;font-size:10px;font-weight:700;border-radius:10px;padding:2px 7px}
+/* edit image grid */
+.prev-grid.edit-mode .pv{cursor:default}
+.prev-grid.edit-mode .pv.new{outline:2px dashed var(--green);outline-offset:-2px}
+.prev-grid.edit-mode .pv.new .num{background:var(--green)}
+.gallery{display:grid;gap:3px;grid-template-columns:1fr 1fr}
+.gallery a{display:block;background:#eef0f3;overflow:hidden}
+.gallery img{width:100%;height:100%;object-fit:cover;display:block}
+.gallery.g1{grid-template-columns:1fr}.gallery.g1 a{max-height:420px}
+.gallery.g2 a,.gallery.g4 a,.gallery.g5 a,.gallery.g6 a{height:200px}
+.gallery.g3 a{height:180px}.gallery.g3 a:first-child{grid-column:1/-1;height:260px}
+.gallery.g5 a:first-child,.gallery.g5 a:nth-child(2){height:240px}
+.post{background:#fff;border:1px solid var(--border);border-radius:10px;margin-bottom:16px;overflow:hidden}
+.post-head{display:flex;gap:12px;padding:16px 18px 8px;align-items:flex-start}
+.post-head .avatar{width:42px;height:42px;flex-shrink:0}
+.post-head .who{flex:1;min-width:0}
+.post-head b{font-size:13px;display:block}
+.post-head small{font-size:11px;color:var(--muted);display:block;margin-top:2px}
+.post-del{border:0;background:none;color:var(--muted);font-size:15px;padding:2px 8px;border-radius:6px}
+.post-del:hover{background:var(--red-light);color:var(--red)}
+.post-text{padding:6px 18px 12px;font-size:13px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.post-img{width:100%;max-height:420px;object-fit:cover;display:block;background:#eef0f3}
+.post-stats{padding:10px 18px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+.post-bar{display:flex;border-top:1px solid var(--border)}
+.post-bar button{flex:1;border:0;background:none;padding:11px;font-size:12px;font-weight:700;color:#5e6570}
+.post-bar button:hover{background:#faf1f0;color:var(--red)}
+.post-bar button.on{color:var(--red)}
+.comments{border-top:1px solid var(--border);padding:14px 18px;background:#fafbfc}
+.cm{display:flex;gap:10px;margin-bottom:12px}
+.cm .avatar{width:30px;height:30px;font-size:11px;flex-shrink:0}
+.cm-body{background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px 12px;flex:1;min-width:0}
+.cm-body b{font-size:12px}.cm-body .t{font-size:10px;color:var(--muted);margin-left:6px}
+.cm-body p{font-size:12px;margin-top:3px;white-space:pre-wrap;word-break:break-word}
+.cm-del{border:0;background:none;font-size:10px;color:var(--muted);margin-left:8px}
+.cm-del:hover{color:var(--red)}
+.cm-new{display:flex;gap:8px}.cm-new input{flex:1}
+/* ORG TREE (card style) */
+.org-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.org-tools input{width:220px}
+.org-scroll{overflow:auto;padding:30px 20px 40px}
+.org-tree{display:flex;justify-content:center;min-width:max-content}
+.org-tree ul{list-style:none;display:flex;justify-content:center;position:relative;padding:26px 0 0;margin:0}
+.org-tree ul.org-roots{padding-top:0;gap:40px;align-items:flex-start}
+.org-tree li{list-style:none;position:relative;padding:26px 10px 0;text-align:center;display:flex;flex-direction:column;align-items:center}
+.org-roots>li{padding-top:0}
+.org-tree li::before,.org-tree li::after{content:"";position:absolute;top:0;width:50%;height:26px;border-top:2px solid #d7d9de}
+.org-tree li::before{right:50%}
+.org-tree li::after{left:50%;border-left:2px solid #d7d9de}
+.org-tree li:only-child::before,.org-tree li:only-child::after{display:none}
+.org-tree li:only-child{padding-top:0}
+.org-tree li:first-child::before,.org-tree li:last-child::after{border:0}
+.org-tree li:last-child::before{border-right:2px solid #d7d9de;border-radius:0 8px 0 0}
+.org-tree li:first-child::after{border-radius:8px 0 0 0}
+.org-roots>li::before,.org-roots>li::after{display:none}
+.org-tree ul ul::before{content:"";position:absolute;top:0;left:50%;border-left:2px solid #d7d9de;height:26px}
+.org-card{position:relative;width:190px;background:#fff;border:1px solid var(--border);border-top:3px solid var(--red);border-radius:10px;padding:12px 10px 10px;transition:.15s;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.org-card:hover{box-shadow:0 6px 18px rgba(197,50,39,.15);transform:translateY(-2px)}
+.org-card.me{background:var(--red-light);border-color:var(--red)}
+.org-card.match{outline:2px solid var(--orange);background:#fffaf0}
+.org-card.dim{opacity:.45}
+.org-card.root{background:var(--red);color:#fff;border-color:var(--red);border-top-color:var(--red-dark)}
+.org-card.root .org-role{color:#ffd9d5}
+.org-card.dept{background:#fafafa;border-style:dashed;border-top-style:solid}
+.org-card.root .org-toggle{border-color:#fff}
+.org-avatar{width:40px;height:40px;border-radius:50%;background:var(--red-light);color:var(--red);display:grid;place-items:center;font-weight:700;font-size:14px;margin:0 auto 8px}
+.org-card.me .org-avatar{background:#fff}
+.org-name{font-size:13px;font-weight:700;line-height:1.3;word-break:break-word}
+.org-role{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.3;word-break:break-word}
+.org-dept{display:inline-block;margin-top:6px;font-size:10px;background:#f1f2f5;color:#5e6570;padding:2px 8px;border-radius:20px}
+.org-count{display:inline-block;margin-top:6px;margin-left:4px;font-size:10px;background:var(--red-light);color:var(--red);padding:2px 8px;border-radius:20px;font-weight:700}
+.org-toggle{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;border:1px solid #d7d9de;background:#fff;color:var(--red);font-size:13px;font-weight:700;line-height:1;display:grid;place-items:center;padding:0;z-index:2}
+.org-toggle:hover{background:var(--red);color:#fff}
+.org-empty{color:var(--muted);font-size:13px;padding:30px}
+@media(max-width:700px){.org-tools input{width:100%}.org-card{width:160px}}
+@media(max-width:1000px){.grid4{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}}
+@media(max-width:800px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:none}.main{margin-left:0}.menu-toggle{display:block}.topbar,.content{padding-left:16px;padding-right:16px}.content{padding-top:20px}.profile div{display:none}.form2{grid-template-columns:1fr}.clock .time{font-size:36px}}
+@media(max-width:480px){.grid4{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="loading" id="loading">Loading…</div>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="hidden">
+  <div class="login-box">
+    <h1>AVFX CONNECT</h1><p class="sub">Employee Portal</p>
+    <h2 id="loginTitle">Employee Login</h2>
+    <div id="loginMsg" class="msg hidden"></div>
+    <form id="loginForm">
+      <div class="field"><label>Email Address</label><input type="email" id="loginEmail" placeholder="Enter your email" autocomplete="username" required></div>
+      <div class="field hidden" id="pwField"><label id="pwLabel">Password</label><input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password"></div>
+      <div class="field hidden" id="pw2Field"><label>Confirm Password</label><input type="password" id="loginPassword2" placeholder="Re-enter your password" autocomplete="new-password"></div>
+      <button class="btn full" id="loginBtn" type="submit">Continue</button>
+    </form>
+    <p class="switch hidden" id="changeEmail"><a href="#" id="changeEmailLink">Use a different email</a></p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-mark">A</div><div><div class="brand-name">AVFX</div><div class="brand-sub">EMPLOYEE PORTAL</div></div></div>
+    <nav class="nav">
+      <button class="active" data-page="dashboard"><span class="ic">🏠</span>Dashboard</button>
+      <button data-page="post"><span class="ic">✍️</span>Post</button>
+      <button data-page="attendance"><span class="ic">🕘</span>My Attendance</button>
+      <button data-page="leave"><span class="ic">🌴</span>Apply Leave</button>
+      <button data-page="holidays"><span class="ic">🎉</span>Holidays</button>
+      <button data-page="team"><span class="ic">👥</span>My Team</button>
+      <button id="navApprovals" data-page="approvals" class="hidden"><span class="ic">✅</span>Team Approvals<span class="badge orange cnt" id="apprCount" style="display:none">0</span></button>
+      <button data-page="org"><span class="ic">🏢</span>Organization Tree</button>
+      <button data-page="tree"><span class="ic">🌳</span>Department Tree</button>
+      <button data-page="documents"><span class="ic">📁</span>My Documents</button>
+      <button data-page="profile"><span class="ic">👤</span>My Profile</button>
+      <button id="logoutBtn"><span class="ic">🚪</span>Logout</button>
+    </nav>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center"><button class="menu-toggle" id="menuToggle">☰</button>
+        <div class="crumb">AVFX Solutions / Employee<b id="crumbTitle">Dashboard</b></div></div>
+      <div class="profile"><div class="avatar" id="topAvatar">E</div><div><b id="topName">Employee</b><span id="topRole"></span></div></div>
+    </header>
+    <main class="content">
+
+      <!-- DASHBOARD -->
+      <section class="page active" id="page-dashboard">
+        <div class="heading"><h1 id="welcome">Welcome</h1><p id="todayLabel"></p></div>
+
+        <!-- NOTICE BOARD -->
+        <div class="panel" id="noticePanel">
+          <div class="ph"><div><h3>📢 Notice Board</h3><p>Announcements and documents from the admin</p></div>
+            <button class="btn small hidden" id="noticeNewBtn" type="button">+ New notice</button></div>
+          <div class="pb hidden" id="noticeForm">
+            <div class="field"><label>Title</label><input id="noticeTitle" maxlength="120" placeholder="Notice title"></div>
+            <div class="field"><label>Message</label><textarea id="noticeText" maxlength="5000" placeholder="Write the notice…"></textarea></div>
+            <div class="field"><label>Attachments (images, PDF, Word, Excel, text · max 5 files, 10 MB each)</label>
+              <input type="file" id="noticeFiles" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.txt"></div>
+            <div class="field"><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="noticePin" style="width:auto"> Pin to top</label></div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <button class="btn small" id="noticePostBtn" type="button">Publish</button>
+              <button class="btn light small" id="noticeCancelBtn" type="button">Cancel</button>
+              <span id="noticeProgress" style="font-size:12px;color:var(--red);font-weight:700"></span>
+            </div>
+          </div>
+          <div id="noticeList"></div>
+        </div>
+
+        <div class="cols">
+          <div>
+            <div class="card clock">
+              <div class="time" id="clockTime">--:--:--</div>
+              <div class="day" id="clockDay"></div>
+              <div class="actions">
+                <button class="btn green" id="checkInBtn">Check In</button>
+                <button class="btn" id="checkOutBtn">Check Out</button>
+              </div>
+              <div class="info">
+                <div>Status<b id="ciStatus">Not checked in</b></div>
+                <div>Check In<b id="ciIn">--</b></div>
+                <div>Check Out<b id="ciOut">--</b></div>
+              </div>
+            </div>
+            <div class="panel" style="margin-top:20px"><div class="ph"><div><h3>Upcoming Holidays</h3><p>Next 4 company holidays</p></div><button class="btn light small" data-go="holidays">View all</button></div>
+              <div class="pb" id="upcomingHolidays"></div></div>
+            <div class="panel"><div class="ph"><div><h3>🎂 Birthdays</h3><p>Today and tomorrow</p></div></div>
+              <div class="pb cel-list" id="birthdayList"></div></div>
+            <div class="panel"><div class="ph"><div><h3>🎉 Work Anniversaries</h3><p>Today and tomorrow</p></div></div>
+              <div class="pb cel-list" id="anniversaryList"></div></div>
+          </div>
+          <div>
+            <div class="panel">
+              <div class="ph"><div><h3>📰 Company Feed</h3><p>Latest posts from your colleagues</p></div><button class="btn light small" data-go="post">+ New post</button></div>
+            </div>
+            <div id="feedList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ATTENDANCE -->
+      <section class="page" id="page-attendance">
+        <div class="heading"><h1>My Attendance</h1><p>Your check-in and check-out history.</p></div>
+        <div class="panel">
+          <div class="ph"><div><h3>Monthly Record</h3><p id="attSummary"></p></div><div style="width:180px"><input type="month" id="attMonth"></div></div>
+          <div class="scroll"><table><thead><tr><th>Date</th><th>Day</th><th>Check In</th><th>Check Out</th><th>Hours</th><th>Status</th><th>In Location</th><th>Out Location</th></tr></thead><tbody id="attTable"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- LEAVE -->
+      <section class="page" id="page-leave">
+        <div class="heading"><h1>Apply Leave</h1><p>Check your balance, submit a request and track its approval.</p></div>
+        <div class="balances" id="balances"></div>
+        <div class="panel">
+          <div class="ph"><div><h3>New Leave Request</h3><p>Your manager/admin will review it.</p></div></div>
+          <div class="pb"><form id="leaveForm" class="form2">
+            <div class="field"><label>Leave Type</label><select id="lvType" required></select></div>
+            <div class="field"><label>Duration</label><input id="lvDays" readonly placeholder="Select dates"></div>
+            <div class="field"><label>From</label><input type="date" id="lvFrom" required></div>
+            <div class="field"><label>To</label><input type="date" id="lvTo" required></div>
+            <div class="field wide"><label>Reason</label><textarea id="lvReason" placeholder="Briefly explain the reason" required></textarea></div>
+            <div class="wide"><button class="btn" id="lvBtn" type="submit">Submit Request</button></div>
+          </form></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><div><h3>My Leave Requests</h3></div></div>
+          <div class="scroll"><table><thead><tr><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody id="leaveTable"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- HOLIDAYS -->
+      <section class="page" id="page-holidays">
+        <div class="heading"><h1>Holidays</h1><p>Company holiday calendar.</p></div>
+        <div class="hgrid" id="holidayGrid"></div>
+      </section>
+
+      <!-- TEAM -->
+      <section class="page" id="page-team">
+        <div class="heading"><h1>My Team</h1><p id="teamSub">Your manager, teammates and direct reports.</p></div>
+        <div class="tgrid" id="teamGrid"></div>
+      </section>
+
+      <!-- TEAM APPROVALS (managers only) -->
+      <section class="page" id="page-approvals">
+        <div class="heading"><h1>Team Approvals</h1><p>Review leave requests from employees who report to you.</p></div>
+        <div class="grid4" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <div class="card stat"><div class="l">Pending Approvals</div><div class="v" id="apprPending">0</div><div class="f">Need your action</div></div>
+          <div class="card stat"><div class="l">Approved</div><div class="v" id="apprApproved">0</div><div class="f">All time</div></div>
+          <div class="card stat"><div class="l">Direct Reports</div><div class="v" id="apprReportees">0</div><div class="f">Employees reporting to you</div></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><div><h3>Leave Requests</h3><p>From your direct reports</p></div>
+            <div style="width:160px"><select id="apprFilter"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="all">All</option></select></div></div>
+          <div class="scroll"><table><thead><tr><th>Employee</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead><tbody id="apprTable"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- ORGANIZATION TREE -->
+      <section class="page" id="page-org">
+        <div class="heading"><h1>Organization Tree</h1><p>Reporting structure built from each employee's reporting manager.</p></div>
+        <div class="panel">
+          <div class="ph">
+            <div><h3>Reporting Hierarchy</h3><p>Use the circle under a card to collapse or expand its team.</p></div>
+            <div class="org-tools">
+              <input id="orgTreeSearch" type="search" placeholder="Search name, role, department">
+              <button type="button" class="btn light small" id="orgExpandAll">Expand all</button>
+              <button type="button" class="btn light small" id="orgCollapseAll">Collapse all</button>
+            </div>
+          </div>
+          <div class="pb org-scroll"><div id="orgTreeRoot" class="org-tree"><div class="org-empty">Loading employees…</div></div></div>
+        </div>
+      </section>
+
+      <!-- DEPARTMENT TREE -->
+      <section class="page" id="page-tree">
+        <div class="heading"><h1>Department Tree</h1><p>Company structure by department and reporting line.</p></div>
+        <div class="panel">
+          <div class="ph">
+            <div><h3>Departments</h3><p>Use the circle under a card to collapse or expand it.</p></div>
+            <div class="org-tools">
+              <input id="deptTreeSearch" type="search" placeholder="Search name, role, department">
+              <button type="button" class="btn light small" id="deptExpandAll">Expand all</button>
+              <button type="button" class="btn light small" id="deptCollapseAll">Collapse all</button>
+            </div>
+          </div>
+          <div class="pb org-scroll"><div id="deptTreeRoot" class="org-tree"><div class="org-empty">Loading employees…</div></div></div>
+        </div>
+      </section>
+
+      <!-- DOCUMENTS -->
+      <section class="page" id="page-documents">
+        <div class="heading"><h1>My Documents</h1><p>Upload your documents, and view or download the files on your record.</p></div>
+        <div class="panel">
+          <div class="ph"><div><h3>Upload Documents</h3><p>PDF, images, Word, Excel or text. Up to 10 MB per file.</p></div></div>
+          <div class="pb">
+            <form id="docsUploadForm" class="docs-upload">
+              <div class="field"><label>Document Type</label>
+                <select id="docsCategory">
+                  <option>Resume</option><option>ID Proof</option><option>Address Proof</option>
+                  <option>Offer Letter</option><option>Appointment Letter</option>
+                  <option>Bank Document</option><option selected>Other</option>
+                </select></div>
+              <div class="field"><label>Choose File(s)</label>
+                <input type="file" id="docsFileInput" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.txt"></div>
+              <div class="docs-progress" id="docsProgress"></div>
+              <div><button class="btn" id="docsUploadBtn" type="submit">Upload</button></div>
+            </form>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph"><div><h3>My Files</h3><p id="docsCount"></p></div></div>
+          <div class="pb" id="docsList"></div>
+        </div>
+      </section>
+
+      <!-- POST -->
+      <section class="page" id="page-post">
+        <div class="heading"><h1>Post</h1><p>Create a post for the company feed and manage your own posts.</p></div>
+        <div style="max-width:720px">
+            <div class="panel">
+              <div class="ph"><div><h3>✍️ Create a Post</h3><p>Share an update, idea or photo with your colleagues</p></div></div>
+              <div class="pb">
+                <div class="composer">
+                  <div class="avatar" id="composeAvatar">E</div>
+                  <div class="composer-body">
+                    <textarea id="postText" maxlength="3000" placeholder="Start a post…"></textarea>
+                    <div class="prev-grid hidden" id="postPrevGrid"></div>
+                    <div class="composer-actions">
+                      <label class="btn light small" for="postImage">📷 Photos</label>
+                      <input type="file" id="postImage" class="hidden" accept=".jpg,.jpeg,.png,.gif,.webp" multiple>
+                      <span class="grow" id="postFileName"></span>
+                      <button class="btn small" id="postBtn" type="button">Post</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <div class="heading" style="margin:26px 0 14px"><h1 style="font-size:16px">My Posts</h1></div>
+          <div id="myPostsList"></div>
+        </div>
+      </section>
+
+      <!-- PROFILE -->
+      <section class="page" id="page-profile">
+        <div class="heading"><h1>My Profile</h1><p>Contact the administrator to change these details.</p></div>
+        <div class="card"><div class="pf" id="profileGrid"></div></div>
+      </section>
+    </main>
+  </div>
+</div>
+<div class="modal hidden" id="mapModal">
+  <div class="mbox">
+    <div class="mhead"><b id="mapTitle">Location</b><button id="mapClose" aria-label="Close">✕</button></div>
+    <iframe id="mapFrame" title="Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <div class="mfoot"><span id="mapInfo"></span><a class="btn small" id="mapOpen" target="_blank" rel="noopener" style="text-decoration:none">Open in Google Maps</a></div>
+  </div>
+</div>
+<div class="modal hidden" id="lightbox" style="background:rgba(0,0,0,.88);cursor:zoom-out"><img id="lbImg" alt="" style="max-width:92vw;max-height:90vh;border-radius:8px"></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, fetchSignInMethodsForEmail, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp, Timestamp, arrayUnion, arrayRemove, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyAWeA2RrXYXWwDKpNx3jujCcQbcBJ4cBJU",
+    authDomain: "avfx-f59a7.firebaseapp.com",
+    projectId: "avfx-f59a7",
+    storageBucket: "avfx-f59a7.firebasestorage.app",
+    messagingSenderId: "100203588678",
+    appId: "1:100203588678:web:ff0b321a29ad55d01b6e47",
+    measurementId: "G-YXTLYVL934"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const storage = getStorage(app);
+
+// ---- Settings ----
+const FEED_API_URL = "https://script.google.com/macros/s/AKfycbz3pNrGU-w1GkkUS512X98mQugE9JY2deqkLHm3Oa-rJA_xizKb4x8BfDapLJwZQ_sXPg/exec";
+const LATE_AFTER = "09:30";
+const LEAVE_TYPES = [
+  { key: "casual", label: "Casual Leave" }, { key: "earned", label: "Earned Leave" },
+  { key: "sick", label: "Sick Leave" }, { key: "paternity", label: "Paternity Leave" },
+  { key: "probation", label: "Probationary Paid Leave" }, { key: "lwp", label: "Leave Without Pay" }
+];
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => ymd(new Date());
+const fmtDate = v => { const d = new Date(v + "T00:00:00"); return isNaN(d) ? "-" : d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }); };
+const fmtTime = d => d ? d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) : "-";
+const toDate = v => v?.toDate ? v.toDate() : (v ? new Date(v) : null);
+const sessionsOf = r => (r?.sessions?.length ? r.sessions : (r?.checkIn ? [{ in: r.checkIn, out: r.checkOut || null, inLoc: r.checkInLocation, outLoc: r.checkOutLocation }] : [])).map(x => ({ in: toDate(x.in), out: toDate(x.out), inLoc: x.inLoc || null, outLoc: x.outLoc || null }));
+const workedMs = (r, now = new Date()) => sessionsOf(r).reduce((t, x) => t + ((x.out || now) - x.in), 0);
+const packSessions = ss => ss.map(x => ({ in: Timestamp.fromDate(x.in), out: x.out ? Timestamp.fromDate(x.out) : null, inLoc: x.inLoc, outLoc: x.outLoc }));
+const hms = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return `${pad(Math.floor(t / 3600))}:${pad(Math.floor(t % 3600 / 60))}:${pad(t % 60)}`; };
+const hrs = ms => { if (!(ms > 0)) return "-"; const m = Math.floor(ms / 60000); return `${Math.floor(m / 60)}h ${pad(m % 60)}m`; };
+const initials = n => String(n || "E").trim().split(/\s+/).slice(0, 2).map(w => w[0].toUpperCase()).join("");
+function toast(t) { $("toast").textContent = t; $("toast").classList.add("show"); setTimeout(() => $("toast").classList.remove("show"), 3000); }
+function badge(s) {
+  s = String(s || "pending").toLowerCase();
+  const c = ["approved", "present"].includes(s) ? "green" : ["rejected", "absent"].includes(s) ? "red" : ["cancelled"].includes(s) ? "gray" : "orange";
+  return `<span class="badge ${c}">${esc(s)}</span>`;
+}
+
+let user = null, me = null, att = [], leaves = [], holidays = [], staff = [], unsubs = [];
+let reportees = [], teamLeaves = [], teamUnsubs = [], teamChunks = {}, reporteeKey = "";
+let teamAtt = [], approvedLeaves = [], statusUnsubs = [], statusDate = "";
+
+// ---- Auth / email-first login ----
+let loginStep = "email"; // email -> login (password set) | setup (first time, set password)
+const loginMsg = m => { $("loginMsg").classList.toggle("hidden", !m); $("loginMsg").textContent = m || ""; };
+const btnLabel = () => loginStep === "email" ? "Continue" : loginStep === "setup" ? "Set password & Login" : "Login";
+function setStep(step, msg) {
+  loginStep = step;
+  const isEmail = step === "email";
+  $("loginEmail").readOnly = !isEmail;
+  $("pwField").classList.toggle("hidden", isEmail);
+  $("pw2Field").classList.toggle("hidden", step !== "setup");
+  $("changeEmail").classList.toggle("hidden", isEmail);
+  $("loginTitle").textContent = step === "setup" ? "Set your password" : "Employee Login";
+  $("pwLabel").textContent = step === "setup" ? "New Password" : "Password";
+  $("loginBtn").textContent = btnLabel();
+  $("loginPassword").autocomplete = step === "setup" ? "new-password" : "current-password";
+  $("loginPassword").value = ""; $("loginPassword2").value = "";
+  loginMsg(msg);
+  if (!isEmail) $("loginPassword").focus();
+}
+function showLogin(msg) {
+  $("loading").classList.add("hidden"); $("app").classList.add("hidden"); $("loginScreen").classList.remove("hidden");
+  if (loginStep !== "email" || msg) setStep("email", msg); else loginMsg("");
+}
+
+// find the employee document by email (added by admin)
+async function findEmployeeByEmail(email) {
+  for (const v of new Set([email, email.toLowerCase()])) {
+    const s = await getDocs(query(collection(db, "employees"), where("email", "==", v), limit(1)));
+    if (!s.empty) return s.docs[0];
+  }
+  return null;
+}
+// is this email present in the employees collection? (added by admin)
+async function isRegistered(email) {
+  return !!(await findEmployeeByEmail(email));
+}
+// first-time password: move the admin-created employee record to this auth uid
+async function claimByEmail(u) {
+  try {
+    const old = await findEmployeeByEmail(u.email || "");
+    if (!old) return null;
+    await setDoc(doc(db, "employees", u.uid), { ...old.data(), uid: u.uid });
+    if (old.id !== u.uid) { try { await deleteDoc(old.ref); } catch (_) {} }
+    return await getDoc(doc(db, "employees", u.uid));
+  } catch (e) { console.error(e); }
+  return null;
+}
+// decide: show "Set password" (first time) or "Login" (password already set)
+async function checkEmail(email) {
+  const d = await findEmployeeByEmail(email);
+  if (!d) return setStep("email", "This email is not registered. Please contact the administrator.");
+  const data = d.data();
+  // Admin-created records use the lowercase email as document ID. Once the employee
+  // sets a password, the record moves to a document whose ID is their uid.
+  const notClaimedYet = d.id.toLowerCase() === email.toLowerCase();
+  let hasPassword = !notClaimedYet || !!data.uid || data.passwordSet === true;
+  if (!hasPassword) {
+    try { hasPassword = (await fetchSignInMethodsForEmail(auth, email)).includes("password"); } catch (_) {}
+  }
+  setStep(hasPassword ? "login" : "setup");
+}
+
+onAuthStateChanged(auth, async u => {
+  clearInterval(feedTimer); clearInterval(noticeTimer); posts = []; notices = []; noticeAdmin = false;
+  unsubs.forEach(f => f()); unsubs = [];
+  teamUnsubs.forEach(f => f()); teamUnsubs = []; teamChunks = {}; teamLeaves = []; reporteeKey = ""; reportees = [];
+  statusUnsubs.forEach(f => f()); statusUnsubs = []; teamAtt = []; approvedLeaves = []; statusDate = "";
+  if (!u) { user = me = null; return showLogin(); }
+  try {
+    let snap = await getDoc(doc(db, "employees", u.uid));
+    if (!snap.exists()) snap = await claimByEmail(u);
+    if (!snap || !snap.exists()) { await signOut(auth); return showLogin("This email is not registered. Contact the administrator."); }
+    const data = snap.data();
+    if (String(data.status || "").toLowerCase() !== "active") {
+      await signOut(auth); return showLogin("Your account is awaiting admin approval or is inactive.");
+    }
+    user = u; me = data; start();
+  } catch (e) { console.error(e); showLogin("Unable to load your profile. Check Firestore security rules."); }
+});
+
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("loginEmail").value.trim(), pw = $("loginPassword").value;
+  $("loginBtn").disabled = true; $("loginBtn").textContent = "Please wait…"; loginMsg("");
+  try {
+    if (loginStep === "email") await checkEmail(email);
+    else if (loginStep === "login") {
+      if (!pw) loginMsg("Enter your password.");
+      else await signInWithEmailAndPassword(auth, email, pw);
+    } else {
+      if (pw.length < 6) loginMsg("Password must be at least 6 characters.");
+      else if (pw !== $("loginPassword2").value) loginMsg("Passwords do not match.");
+      else await createUserWithEmailAndPassword(auth, email, pw);
+    }
+  } catch (err) {
+    console.error(err);
+    if (err.code === "auth/email-already-in-use") setStep("login", "A password is already set for this email. Enter it to log in.");
+    else if (["auth/invalid-credential", "auth/wrong-password"].includes(err.code)) loginMsg("Incorrect password.");
+    else if (err.code === "permission-denied") loginMsg("Unable to verify your email. Check Firestore rules.");
+    else loginMsg(err.message || "Something went wrong.");
+  }
+  $("loginBtn").disabled = false; $("loginBtn").textContent = btnLabel();
+});
+$("changeEmailLink").addEventListener("click", e => { e.preventDefault(); setStep("email"); $("loginEmail").focus(); });
+// admin invite link can prefill the email: https://<you>.github.io/<repo>/employee.html?email=name@company.com
+const preEmail = new URLSearchParams(location.search).get("email");
+if (preEmail) $("loginEmail").value = preEmail;
+$("logoutBtn").addEventListener("click", () => signOut(auth));
+
+// ---- Start ----
+function start() {
+  const name = me.name || user.email;
+  $("topName").textContent = name; $("topRole").textContent = [me.position, me.department].filter(Boolean).join(", ") || "Employee";
+  $("topAvatar").textContent = initials(name); $("composeAvatar").textContent = initials(name);
+  $("welcome").textContent = "Welcome, " + name.split(" ")[0];
+  $("todayLabel").textContent = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
+  $("attMonth").value = today().slice(0, 7);
+  $("lvType").innerHTML = LEAVE_TYPES.map(t => `<option value="${t.key}">${t.label}</option>`).join("");
+  $("lvFrom").min = $("lvTo").min = today();
+  renderProfile();
+  startTeamStatus();
+  unsubs.push(onSnapshot(query(collection(db, "attendance"), where("uid", "==", user.uid)), s => {
+    att = s.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })); renderAll();
+  }, err => { console.error(err); toast("Unable to load attendance. Check Firestore rules."); }));
+  unsubs.push(onSnapshot(query(collection(db, "leaveRequests"), where("uid", "==", user.uid)), s => {
+    leaves = s.docs.map(d => ({ id: d.id, ...d.data() })); renderAll();
+  }, err => { console.error(err); toast("Unable to load leave requests. Check Firestore rules."); }));
+  unsubs.push(onSnapshot(collection(db, "holidays"), s => {
+    holidays = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.date).localeCompare(String(b.date))); renderAll();
+  }, err => console.error(err)));
+  unsubs.push(onSnapshot(collection(db, "employees"), s => {
+    staff = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(e => String(e.status || "").toLowerCase() === "active");
+    renderAll();
+  }, err => { console.error(err); toast("Unable to load team. Check Firestore rules."); }));
+  startFeed();
+  clearInterval(noticeTimer); loadNotices(); noticeTimer = setInterval(() => { if (!document.hidden) loadNotices(); }, 60000);
+  loadDocs();
+  unsubs.push(onSnapshot(doc(db, "employees", user.uid), s => { if (s.exists()) { me = s.data(); renderAll(); } }));
+  $("loading").classList.add("hidden"); $("loginScreen").classList.add("hidden"); $("app").classList.remove("hidden");
+  renderAll();
+}
+
+// ---- Navigation ----
+const titles = { dashboard: "Dashboard", post: "Post", attendance: "My Attendance", leave: "Apply Leave", holidays: "Holidays", team: "My Team", approvals: "Team Approvals", org: "Organization Tree", tree: "Department Tree", documents: "My Documents", profile: "My Profile" };
+function go(p) {
+  document.querySelectorAll(".page").forEach(s => s.classList.toggle("active", s.id === "page-" + p));
+  document.querySelectorAll(".nav button[data-page]").forEach(b => b.classList.toggle("active", b.dataset.page === p));
+  $("crumbTitle").textContent = titles[p]; $("sidebar").classList.remove("open"); window.scrollTo(0, 0);
+}
+document.querySelectorAll("[data-page]").forEach(b => b.addEventListener("click", () => go(b.dataset.page)));
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+$("menuToggle").addEventListener("click", () => $("sidebar").classList.toggle("open"));
+
+// ---- Check in / out ----
+const todayRec = () => att.find(r => r.date === today());
+const approvedLeaveToday = () => leaves.find(l => l.status === "approved" && l.fromDate <= today() && l.toDate >= today());
+
+let busy = false;
+function getLocation() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject(new Error("Location is not supported on this device."));
+    navigator.geolocation.getCurrentPosition(
+      p => resolve({ lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), accuracy: Math.round(p.coords.accuracy) }),
+      e => reject(new Error(e.code === 1 ? "Location permission denied. Allow location access in your browser and try again." : "Unable to get your location. Check GPS/internet and try again.")),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  });
+}
+
+$("checkInBtn").addEventListener("click", async () => {
+  const r = todayRec(), ss = sessionsOf(r);
+  if (busy || (ss.length && !ss[ss.length - 1].out)) return;
+  if (!r && approvedLeaveToday() && !confirm("You have approved leave today. Check in anyway?")) return;
+  busy = true; $("checkInBtn").disabled = true; $("checkInBtn").textContent = "Getting location…";
+  try {
+    const where = await getLocation();
+    where.address = await reverseGeocode(where, 4000);
+    const now = new Date(), nowTs = Timestamp.fromDate(now);
+    if (!r) {
+      const late = `${pad(now.getHours())}:${pad(now.getMinutes())}` > LATE_AFTER;
+      await setDoc(doc(db, "attendance", `${user.uid}_${today()}`), {
+        uid: user.uid, employeeName: me.name || "", employeeId: me.employeeId || "", date: today(),
+        checkIn: nowTs, checkOut: null, checkInLocation: where, checkOutLocation: null,
+        sessions: [{ in: nowTs, out: null, inLoc: where, outLoc: null }], status: late ? "late" : "present"
+      });
+      toast(late ? "Checked in (marked late)." : "Checked in. Have a great day!");
+    } else {
+      await updateDoc(doc(db, "attendance", r.id), {
+        sessions: [...packSessions(ss), { in: nowTs, out: null, inLoc: where, outLoc: null }], checkOut: null, checkOutLocation: null });
+      toast("Checked in again. Timer resumed.");
+    }
+  } catch (e) { console.error(e); toast(e.code ? "Check-in failed. Check Firestore rules." : e.message); }
+  busy = false; $("checkInBtn").textContent = "Check In"; renderClock();
+});
+$("checkOutBtn").addEventListener("click", async () => {
+  const r = todayRec(), ss = sessionsOf(r);
+  if (busy || !ss.length || ss[ss.length - 1].out) return;
+  if (!confirm("Check out now?")) return;
+  busy = true; $("checkOutBtn").disabled = true; $("checkOutBtn").textContent = "Getting location…";
+  try {
+    const where = await getLocation(), last = ss[ss.length - 1];
+    where.address = await reverseGeocode(where, 4000);
+    last.out = new Date(); last.outLoc = where;
+    await updateDoc(doc(db, "attendance", r.id), { sessions: packSessions(ss), checkOut: Timestamp.fromDate(last.out), checkOutLocation: where });
+    toast("Checked out. You can check in again anytime today.");
+  } catch (e) { console.error(e); toast(e.code ? "Check-out failed. Check Firestore rules." : e.message); }
+  busy = false; $("checkOutBtn").textContent = "Check Out"; renderClock();
+});
+
+function renderClock() {
+  const now = new Date(), r = todayRec(), ss = sessionsOf(r), last = ss[ss.length - 1];
+  const working = !!last && !last.out;
+  $("clockTime").textContent = hms(workedMs(r, now));
+  $("clockDay").textContent = (working ? "Work timer running · " : ss.length ? "Work timer paused · " : "Work timer · ") +
+    now.toLocaleDateString("en-IN", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
+  $("ciStatus").innerHTML = !ss.length ? "Not checked in" : working ? badge(r.status === "late" ? "late" : "working") : "Checked out";
+  $("ciIn").textContent = ss.length ? fmtTime(ss[0].in) : "--";
+  $("ciOut").textContent = ss.length && last.out ? fmtTime(last.out) : "--";
+  $("checkInBtn").disabled = working || busy; $("checkOutBtn").disabled = !working || busy;
+}
+setInterval(() => { if (me) { renderClock(); if (statusDate && statusDate !== today()) startTeamStatus(); } }, 1000);
+
+// ---- Leave helpers ----
+const daysBetween = (a, b) => Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 864e5) + 1;
+function remaining(key) {
+  const alloc = Number((me.leaveBalances || {})[key]) || 0;
+  const used = leaves.filter(l => (l.leaveType === key) && ["approved", "pending"].includes(l.status)).reduce((s, l) => s + (Number(l.days) || daysBetween(l.fromDate, l.toDate)), 0);
+  return { alloc, used, left: alloc - used };
+}
+function updateDays() {
+  const f = $("lvFrom").value, t = $("lvTo").value;
+  if (f) $("lvTo").min = f;
+  $("lvDays").value = f && t && t >= f ? daysBetween(f, t) + " day(s)" : "";
+}
+$("lvFrom").addEventListener("change", updateDays); $("lvTo").addEventListener("change", updateDays);
+
+$("leaveForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const key = $("lvType").value, type = LEAVE_TYPES.find(t => t.key === key);
+  const from = $("lvFrom").value, to = $("lvTo").value, reason = $("lvReason").value.trim();
+  if (!from || !to || to < from) return toast("Choose a valid date range.");
+  const days = daysBetween(from, to);
+  if (key !== "lwp" && days > remaining(key).left) return toast(`Not enough ${type.label} balance (${remaining(key).left} left).`);
+  if (leaves.some(l => ["pending", "approved"].includes(l.status) && l.fromDate <= to && l.toDate >= from)) return toast("You already have a leave request for these dates.");
+  $("lvBtn").disabled = true;
+  try {
+    await addDoc(collection(db, "leaveRequests"), {
+      uid: user.uid, employeeName: me.name || "", employeeId: me.employeeId || "",
+      type: type.label, leaveType: key, fromDate: from, toDate: to, days, reason,
+      status: "pending", createdAt: serverTimestamp()
+    });
+    $("leaveForm").reset(); $("lvDays").value = ""; toast("Leave request submitted.");
+  } catch (err) { console.error(err); toast("Unable to submit. Check Firestore rules."); }
+  $("lvBtn").disabled = false;
+});
+$("leaveTable").addEventListener("click", async e => {
+  const b = e.target.closest("[data-cancel]"); if (!b || !confirm("Cancel this leave request?")) return;
+  try { await updateDoc(doc(db, "leaveRequests", b.dataset.cancel), { status: "cancelled" }); toast("Request cancelled."); }
+  catch (err) { console.error(err); toast("Unable to cancel. Check Firestore rules."); }
+});
+
+// ---- Renderers ----
+const sorted = a => a.slice().sort((x, y) => String(y.date).localeCompare(String(x.date)));
+const attRow = r => { const ss = sessionsOf(r), lastS = ss[ss.length - 1], ci = ss[0] ? ss[0].in : toDate(r.checkIn), co = lastS ? lastS.out : toDate(r.checkOut); return [fmtDate(r.date), fmtTime(ci), fmtTime(co), hrs(workedMs(r)), badge(r.status || "present")]; };
+
+function renderAll() {
+  if (!me) return;
+  renderClock();
+  const month = today().slice(0, 7);
+
+  const m = $("attMonth").value || month, list = sorted(att.filter(r => String(r.date).startsWith(m)));
+  $("attSummary").textContent = `${list.length} day(s) present · ${list.filter(r => r.status === "late").length} late`;
+  $("attTable").innerHTML = list.map(r => {
+    const c = attRow(r), dow = new Date(r.date + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short" });
+    return `<tr><td>${c[0]}</td><td>${dow}</td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td><td>${c[4]}</td><td>${locCell(inLocOf(r), "Check-in · " + fmtDate(r.date))}</td><td>${locCell(outLocOf(r), "Check-out · " + fmtDate(r.date))}</td></tr>`;
+  }).join("") || `<tr><td colspan="8" class="empty">No records for this month.</td></tr>`;
+
+  $("balances").innerHTML = LEAVE_TYPES.map(t => { const r = remaining(t.key);
+    return `<div class="bal"><div class="n">${t.label}</div><div class="v">${t.key === "lwp" ? "—" : Math.max(0, r.left)}</div><div class="f">${t.key === "lwp" ? "Unpaid, no limit" : `${r.used} used/pending of ${r.alloc}`}</div></div>`; }).join("");
+  $("leaveTable").innerHTML = leaves.slice().sort((a, b) => String(b.fromDate).localeCompare(String(a.fromDate))).map(l => `
+    <tr><td>${esc(l.type || l.leaveType)}</td><td>${fmtDate(l.fromDate)}</td><td>${fmtDate(l.toDate)}</td>
+    <td>${esc(l.days ?? daysBetween(l.fromDate, l.toDate))}</td><td>${esc(l.reason || "-")}</td>
+    <td>${badge(l.status)}${l.reviewedByName && ["approved", "rejected"].includes(l.status) ? `<div class="sub-note">by ${esc(l.reviewedByName)}</div>` : ""}${l.managerRemark ? `<div class="sub-note">Remark: ${esc(l.managerRemark)}</div>` : ""}</td>
+    <td>${l.status === "pending" ? `<button class="btn light small" data-cancel="${esc(l.id)}">Cancel</button>` : ""}</td></tr>`).join("")
+    || `<tr><td colspan="7" class="empty">You haven't applied for any leave yet.</td></tr>`;
+
+  const t = today();
+  const holHTML = h => { const d = new Date(h.date + "T00:00:00");
+    return `<div class="hol ${h.date < t ? "past" : ""}"><div class="hd"><div><b>${pad(d.getDate())}</b><span>${d.toLocaleDateString("en-IN", { month: "short" })}</span></div></div>
+    <div><div class="n">${esc(h.name || "Holiday")}</div><div class="d">${esc(h.description || d.toLocaleDateString("en-IN", { weekday: "long" }))}</div></div></div>`; };
+  $("holidayGrid").innerHTML = holidays.map(holHTML).join("") || `<div class="card empty">No holidays added yet.</div>`;
+  $("upcomingHolidays").innerHTML = holidays.filter(h => h.date >= t).slice(0, 4).map(holHTML).join("") || `<div class="empty" style="padding:10px">No upcoming holidays.</div>`;
+
+  renderCelebrations();
+  renderDocuments();
+  renderTeam();
+}
+function renderCelebrations() {
+  const now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const build = (field, anniv) => staff.map(e => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(e[field] || "").trim()); if (!m) return null;
+    const y = +m[1], mo = +m[2] - 1, d = +m[3];
+    let next = new Date(t0.getFullYear(), mo, d);
+    if (next < t0) next = new Date(t0.getFullYear() + 1, mo, d);
+    const days = Math.round((next - t0) / 864e5), years = next.getFullYear() - y;
+    if (days > 1 || (anniv && years < 1)) return null;
+    return { e, next, days, years };
+  }).filter(Boolean).sort((a, b) => a.days - b.days || String(a.e.name).localeCompare(String(b.e.name)));
+  const row = (x, anniv) => `<div class="cel ${x.days === 0 ? "today" : ""}"><div class="avatar">${esc(initials(x.e.name))}</div>
+    <div><div class="n">${esc(x.e.name || "—")}${user && x.e.id === user.uid ? " (You)" : ""}</div><div class="d">${esc(x.e.position || "—")} · ${esc(deptOf(x.e))}</div></div>
+    <div class="r"><span class="badge ${x.days === 0 ? "green" : "orange"}">${x.days === 0 ? "Today" : x.days === 1 ? "Tomorrow" : "in " + x.days + " days"}</span>
+    <small>${x.next.toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}${anniv ? " · " + x.years + (x.years === 1 ? " year" : " years") : ""}</small></div></div>`;
+  const fill = (id, list, anniv, none) => { $(id).innerHTML = list.map(x => row(x, anniv)).join("") || `<div class="empty" style="padding:10px">${none}</div>`; };
+  fill("birthdayList", build("dateOfBirth", false), false, "No birthdays today or tomorrow.");
+  fill("anniversaryList", build("dateOfJoining", true), true, "No work anniversaries today or tomorrow.");
+}
+// ---- My Documents ----
+const MAX_DOC_SIZE = 10 * 1024 * 1024;
+const ALLOWED_DOC_EXT = ["pdf", "jpg", "jpeg", "png", "doc", "docx", "xls", "xlsx", "txt"];
+let docsUploading = false;
+let driveDocs = [];
+const myDocs = () => driveDocs;
+async function loadDocs() {
+  try { driveDocs = (await feedCall("docList")).docs || []; } catch (e) { console.error(e); }
+  renderDocuments();
+}
+const fmtSize = b => { const n = Number(b) || 0; return n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(1)} MB`; };
+
+function renderDocuments() {
+  if (!me || !user) return;
+  const docs = myDocs().slice().sort((a, b) => (b.uploadedAt || 0) - (a.uploadedAt || 0));
+  $("docsCount").textContent = `${docs.length} file(s)`;
+  $("docsList").innerHTML = docs.map(d => {
+    const name = String(d.name || "file");
+    const when = d.uploadedAt ? new Date(d.uploadedAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "-";
+    return `<div class="doc-row"><div class="doc-icon">${esc((name.split(".").pop() || "file").slice(0, 4).toUpperCase())}</div>
+      <div class="doc-info"><div class="doc-name" title="${esc(name)}">${esc(name)}</div>
+      <div class="doc-meta">${esc(d.category || "Other")} · ${esc(fmtSize(d.size))} · ${esc(when)} · ${d.uploadedBy === user.uid ? "Uploaded by you" : "Added by admin"}</div></div>
+      <div class="doc-actions"><button type="button" class="btn light small" data-doc-view="${esc(d.path)}">View</button>
+      <button type="button" class="btn light small" data-doc-download="${esc(d.path)}">Download</button></div></div>`;
+  }).join("") || `<div class="empty" style="padding:10px">No documents yet. Upload your first file above.</div>`;
+}
+
+const fileToBase64 = f => new Promise((res, rej) => {
+  const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = () => rej(new Error("Could not read " + f.name)); r.readAsDataURL(f);
+});
+$("docsUploadForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const files = [...$("docsFileInput").files];
+  if (!files.length) return toast("Choose at least one file to upload.");
+  if (docsUploading) return;
+  if (!FEED_API_URL) return toast(NOT_CONNECTED);
+  const category = $("docsCategory").value || "Other";
+  for (const f of files) {
+    const ext = (f.name.split(".").pop() || "").toLowerCase();
+    if (!ALLOWED_DOC_EXT.includes(ext)) return toast(`${f.name}: file type not allowed.`);
+    if (f.size > MAX_DOC_SIZE) return toast(`${f.name} is larger than 10 MB.`);
+  }
+  docsUploading = true; $("docsUploadBtn").disabled = true;
+  const progress = $("docsProgress");
+  try {
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      progress.textContent = `Uploading ${i + 1} of ${files.length}: ${f.name}…`;
+      await feedCall("docUpload", { name: f.name, mime: f.type || "application/octet-stream", category, data: await fileToBase64(f) });
+    }
+    progress.textContent = ""; $("docsFileInput").value = "";
+    await loadDocs();
+    toast(files.length > 1 ? `${files.length} documents uploaded.` : "Document uploaded.");
+  } catch (err) { console.error(err); progress.textContent = ""; toast("Upload failed: " + err.message); }
+  docsUploading = false; $("docsUploadBtn").disabled = false;
+});
+
+$("docsList").addEventListener("click", async e => {
+  const v = e.target.closest("[data-doc-view]"), d = e.target.closest("[data-doc-download]");
+  const btn = v || d; if (!btn) return;
+  const id = btn.dataset[v ? "docView" : "docDownload"];
+  const win = v ? window.open("", "_blank") : null;
+  btn.disabled = true;
+  try {
+    const j = await feedCall("docGet", { id });
+    const blob = await (await fetch(j.data)).blob(), url = URL.createObjectURL(blob);
+    if (v) { if (win) win.location = url; else window.open(url, "_blank"); }
+    else { const a = document.createElement("a"); a.href = url; a.download = j.name || "document"; document.body.appendChild(a); a.click(); a.remove(); }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (err) { console.error(err); if (win) win.close(); toast("Could not open file: " + err.message); }
+  btn.disabled = false;
+});
+
+$("attMonth").addEventListener("change", renderAll);
+
+// ---- Team + department tree ----
+const norm = v => String(v || "").trim().toLowerCase();
+const deptOf = e => String(e.department || "").trim() || "Unassigned";
+const isMgrOf = (mgr, e) => !!norm(e.reportingManager) && (norm(e.reportingManager) === norm(mgr.name) || (!!mgr.email && norm(e.reportingManager) === norm(mgr.email)));
+
+// ---- Team live status ----
+function startTeamStatus() {
+  statusUnsubs.forEach(f => f()); statusUnsubs = []; statusDate = today();
+  statusUnsubs.push(onSnapshot(query(collection(db, "attendance"), orderBy("date", "desc"), limit(400)), s => {
+    teamAtt = s.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })); renderTeam();
+  }, err => { console.error(err); toast("Unable to load team attendance. Check Firestore rules."); }));
+  statusUnsubs.push(onSnapshot(query(collection(db, "leaveRequests"), where("status", "==", "approved")), s => {
+    approvedLeaves = s.docs.map(d => ({ id: d.id, ...d.data() })); renderTeam();
+  }, err => { console.error(err); toast("Unable to load team leave status. Check Firestore rules."); }));
+}
+function memberStatus(e) {
+  const t = today(), rec = teamAtt.find(r => r.uid === e.id && r.date === t), ss = sessionsOf(rec), last = ss[ss.length - 1];
+  const lv = approvedLeaves.find(l => l.uid === e.id && l.fromDate <= t && l.toDate >= t);
+  let key, main = "";
+  if (ss.length) {
+    if (!last.out) { key = "in"; main = `<span class="badge green">Checked in</span> <span class="st-time">since ${fmtTime(ss[0].in)}</span>`; }
+    else { key = "out"; main = `<span class="badge gray">Checked out</span> <span class="st-time">${fmtTime(last.out)} · ${hrs(workedMs(rec))}</span>`; }
+    if (rec.status === "late") main += ` <span class="badge orange">Late</span>`;
+  } else if (lv) key = "leave";
+  else { key = "none"; main = `<span class="badge red">Not checked in</span>`; }
+  const lvHtml = lv ? `<span class="badge orange">On leave</span> <span class="st-time">${esc(lv.type || lv.leaveType)} · till ${fmtDate(lv.toDate)}</span>` : "";
+  return { key, html: main + (main && lvHtml ? "<br>" : "") + lvHtml };
+}
+
+// ---- Address lookup ----
+const geoMem = new Map(), geoPending = new Set(), geoQueue = [];
+let geoRunning = false;
+const geoKey = l => `${Number(l.lat).toFixed(4)},${Number(l.lng).toFixed(4)}`;
+async function reverseGeocode(l, ms = 8000) {
+  const k = geoKey(l);
+  if (geoMem.has(k)) return geoMem.get(k);
+  try { const c = localStorage.getItem("geo:" + k); if (c) { geoMem.set(k, c); return c; } } catch (_) {}
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat=${l.lat}&lon=${l.lng}`, { signal: ctl.signal, headers: { Accept: "application/json" } });
+    const a = (await r.json()).display_name || "";
+    geoMem.set(k, a);
+    if (a) { try { localStorage.setItem("geo:" + k, a); } catch (_) {} }
+    return a;
+  } catch (_) { geoMem.set(k, ""); return ""; }
+  finally { clearTimeout(timer); }
+}
+async function runGeo() {
+  geoRunning = true;
+  while (geoQueue.length) {
+    const l = geoQueue.shift();
+    await reverseGeocode(l); geoPending.delete(geoKey(l)); renderAll();
+    await new Promise(r => setTimeout(r, 1100));
+  }
+  geoRunning = false;
+}
+function addrFor(l) {
+  if (l.address) return l.address;
+  const k = geoKey(l), hit = geoMem.get(k);
+  if (hit) return hit;
+  if (hit === undefined && !geoPending.has(k)) { geoPending.add(k); geoQueue.push(l); if (!geoRunning) runGeo(); }
+  return `${l.lat}, ${l.lng}`;
+}
+function lastLocation(e, recs = teamAtt) {
+  const t = today();
+  for (const r of recs.filter(x => x.uid === e.id)) {
+    const ss = sessionsOf(r);
+    for (let i = ss.length - 1; i >= 0; i--) {
+      const l = ss[i].out && ss[i].outLoc ? ss[i].outLoc : ss[i].inLoc;
+      if (l) return { loc: l, today: r.date === t };
+    }
+  }
+  return null;
+}
+function locHtml(e, recs) {
+  const x = lastLocation(e, recs); if (!x) return "";
+  const l = x.loc, a = addrFor(l);
+  return `<div class="loc" data-map="${l.lat},${l.lng},${l.accuracy || 0}" data-title="${esc((e.name || "Employee") + " · location")}" title="${esc(a)}"><span class="pin">📍</span><div><b>${esc(a)}</b>${x.today ? "" : "<small>from last attendance</small>"}</div></div>`;
+}
+const inLocOf = r => r.checkInLocation || sessionsOf(r)[0]?.inLoc || null;
+const outLocOf = r => { if (r.checkOutLocation) return r.checkOutLocation; const ss = sessionsOf(r), l = ss[ss.length - 1]; return l && l.out ? l.outLoc : null; };
+function locCell(l, title) {
+  if (!l) return "-";
+  const a = addrFor(l);
+  return `<div class="loc cell" data-map="${l.lat},${l.lng},${l.accuracy || 0}" data-title="${esc(title)}" title="${esc(a)}"><span class="pin">📍</span><div><b>${esc(a)}</b></div></div>`;
+}
+
+function teamCard(e, tag) {
+  const st = memberStatus(e);
+  return `<div class="tcard ${e.id === user.uid ? "me" : ""}"><div class="avatar">${esc(initials(e.name))}</div><div>
+    <b>${esc(e.name || "—")}${tag ? ` <span class="badge gray tag">${esc(tag)}</span>` : ""}</b>
+    <div class="p">${esc(e.position || "—")} · ${esc(deptOf(e))}</div>
+    <div class="row">✉️ ${esc(e.email || "—")}</div>
+    <div class="row">📞 ${esc(e.phone || "—")}</div>
+    <div class="row">🆔 ${esc(e.employeeId || "—")}${e.workLocation ? " · 📍 " + esc(e.workLocation) : ""}</div>
+    <div class="row">Reports to: ${esc(e.reportingManager || "—")}</div>
+    <div class="st">${st.html}</div></div></div>`;
+}
+
+function renderTeam() {
+  if (!me || !user) return;
+  const myDept = deptOf(me);
+  const others = staff.filter(e => e.id !== user.uid);
+  const list = [];
+  const manager = others.find(e => isMgrOf(e, me));
+  if (manager) list.push([manager, "Manager"]);
+  others.filter(e => isMgrOf(me, e)).forEach(e => list.push([e, "Direct report"]));
+  others.filter(e => deptOf(e) === myDept && !list.some(([x]) => x.id === e.id)).forEach(e => list.push([e, "Teammate"]));
+  const self = staff.find(e => e.id === user.uid) || { ...me, id: user.uid, email: me.email || user.email };
+  $("teamSub").textContent = `${myDept} · ${list.length} colleague(s) connected to you`;
+  $("teamGrid").innerHTML = teamCard(self, "You") + list.map(([e, t]) => teamCard(e, t)).join("");
+  renderOrgTree();
+  renderDeptTree();
+  syncReportees();
+}
+
+// ---- Organization tree ----
+const orgCollapsed = new Set();
+let orgSearchText = "";
+
+function buildOrgForest(list = staff) {
+  const byId = new Map(list.map(e => [e.id, e]));
+  const parentOf = new Map();
+  list.forEach(emp => {
+    let parent = null;
+    if (emp.reportingManagerId && byId.has(emp.reportingManagerId)) parent = emp.reportingManagerId;
+    else if (emp.reportingManager) { const hit = list.find(m => m.id !== emp.id && isMgrOf(m, emp)); if (hit) parent = hit.id; }
+    if (parent === emp.id) parent = null;
+    parentOf.set(emp.id, parent);
+  });
+  list.forEach(emp => {
+    const seen = new Set([emp.id]);
+    let cur = parentOf.get(emp.id);
+    while (cur) { if (seen.has(cur)) { parentOf.set(emp.id, null); break; } seen.add(cur); cur = parentOf.get(cur); }
+  });
+  const children = new Map(list.map(e => [e.id, []]));
+  const roots = [];
+  list.forEach(emp => {
+    const parent = parentOf.get(emp.id);
+    if (parent && children.has(parent)) children.get(parent).push(emp); else roots.push(emp);
+  });
+  const byName = (a, b) => String(a.name || a.email || "").localeCompare(String(b.name || b.email || ""));
+  children.forEach(list => list.sort(byName));
+  roots.sort((a, b) => (children.get(b.id).length - children.get(a.id).length) || byName(a, b));
+  return { roots, children, parentOf };
+}
+const orgDescendantCount = (id, children) => children.get(id).reduce((s, c) => s + 1 + orgDescendantCount(c.id, children), 0);
+
+function renderOrgTree() {
+  const root = $("orgTreeRoot"); if (!root) return;
+  if (!staff.length) { root.innerHTML = '<div class="org-empty">No team data available yet.</div>'; return; }
+  const { roots, children, parentOf } = buildOrgForest();
+  const term = orgSearchText.trim().toLowerCase();
+  const matches = new Set(), forceOpen = new Set();
+  if (term) staff.forEach(emp => {
+    const hay = [emp.name, emp.email, emp.employeeId, emp.position, emp.department].map(v => String(v || "").toLowerCase()).join(" ");
+    if (hay.includes(term)) { matches.add(emp.id); let up = parentOf.get(emp.id); while (up) { forceOpen.add(up); up = parentOf.get(up); } }
+  });
+  const nodeHTML = emp => {
+    const kids = children.get(emp.id), total = orgDescendantCount(emp.id, children);
+    const open = kids.length && (forceOpen.has(emp.id) || !orgCollapsed.has(emp.id));
+    const cls = ["org-card"];
+    if (user && emp.id === user.uid) cls.push("me");
+    if (term) cls.push(matches.has(emp.id) ? "match" : "dim");
+    let html = `<li><div class="${cls.join(" ")}">
+      <div class="org-avatar">${esc(initials(emp.name || emp.email || "?"))}</div>
+      <div class="org-name">${esc(emp.name || emp.email || "Unnamed Employee")}${user && emp.id === user.uid ? " (You)" : ""}</div>
+      <div class="org-role">${esc(emp.position || "No designation")}</div>
+      ${emp.department ? `<span class="org-dept">${esc(emp.department)}</span>` : ""}
+      ${total ? `<span class="org-count" title="Everyone reporting up to this person">${total} in team</span>` : ""}
+      ${kids.length ? `<button type="button" class="org-toggle" data-org-toggle="${esc(emp.id)}" title="${open ? "Collapse" : "Expand"} team">${open ? "−" : "+"}</button>` : ""}
+    </div>`;
+    if (kids.length && open) html += `<ul>${kids.map(nodeHTML).join("")}</ul>`;
+    return html + "</li>";
+  };
+  root.innerHTML = `<ul class="org-roots">${roots.map(nodeHTML).join("")}</ul>`;
+}
+$("orgTreeRoot").addEventListener("click", e => {
+  const t = e.target.closest("[data-org-toggle]"); if (!t) return;
+  const id = t.dataset.orgToggle;
+  if (orgCollapsed.has(id)) orgCollapsed.delete(id); else orgCollapsed.add(id);
+  renderOrgTree();
+});
+$("orgTreeSearch").addEventListener("input", e => { orgSearchText = e.target.value; renderOrgTree(); });
+$("orgExpandAll").addEventListener("click", () => { orgCollapsed.clear(); renderOrgTree(); });
+$("orgCollapseAll").addEventListener("click", () => {
+  buildOrgForest().children.forEach((list, id) => { if (list.length) orgCollapsed.add(id); });
+  renderOrgTree();
+});
+
+// ---- Department tree ----
+const deptCollapsed = new Set();
+let deptSearchText = "";
+
+function renderDeptTree() {
+  const rootEl = $("deptTreeRoot"); if (!rootEl) return;
+  if (!staff.length) { rootEl.innerHTML = '<div class="org-empty">No team data available yet.</div>'; return; }
+  const myDept = deptOf(me);
+  const term = deptSearchText.trim().toLowerCase();
+  const depts = [...new Set(staff.map(deptOf))].sort((a, b) => a === myDept ? -1 : b === myDept ? 1 : a.localeCompare(b));
+  const forests = new Map(), memberCount = new Map();
+  const matches = new Set(), forceOpen = new Set(), deptMatch = new Set();
+
+  depts.forEach(d => {
+    const members = staff.filter(e => deptOf(e) === d);
+    const f = buildOrgForest(members);
+    forests.set(d, f); memberCount.set(d, members.length);
+    if (!term) return;
+    if (d.toLowerCase().includes(term)) { deptMatch.add(d); forceOpen.add("root"); }
+    members.forEach(emp => {
+      const hay = [emp.name, emp.email, emp.employeeId, emp.position, emp.department].map(v => String(v || "").toLowerCase()).join(" ");
+      if (!hay.includes(term)) return;
+      matches.add(emp.id); forceOpen.add("root"); forceOpen.add("dept:" + d);
+      let up = f.parentOf.get(emp.id); while (up) { forceOpen.add(up); up = f.parentOf.get(up); }
+    });
+  });
+
+  const isOpen = key => !deptCollapsed.has(key) || forceOpen.has(key);
+  const toggleBtn = (key, open) => `<button type="button" class="org-toggle" data-dept-toggle="${esc(key)}" title="${open ? "Collapse" : "Expand"}">${open ? "−" : "+"}</button>`;
+
+  const empNode = (emp, f) => {
+    const kids = f.children.get(emp.id), total = orgDescendantCount(emp.id, f.children);
+    const open = kids.length && isOpen(emp.id);
+    const cls = ["org-card"];
+    if (emp.id === user.uid) cls.push("me");
+    if (term) cls.push(matches.has(emp.id) ? "match" : "dim");
+    let html = `<li><div class="${cls.join(" ")}">
+      <div class="org-avatar">${esc(initials(emp.name || emp.email || "?"))}</div>
+      <div class="org-name">${esc(emp.name || emp.email || "Unnamed Employee")}${emp.id === user.uid ? " (You)" : ""}</div>
+      <div class="org-role">${esc(emp.position || "No designation")}</div>
+      ${total ? `<span class="org-count" title="Everyone reporting up to this person">${total} in team</span>` : ""}
+      ${kids.length ? toggleBtn(emp.id, open) : ""}
+    </div>`;
+    if (kids.length && open) html += `<ul>${kids.map(k => empNode(k, f)).join("")}</ul>`;
+    return html + "</li>";
+  };
+
+  const deptNode = d => {
+    const f = forests.get(d), key = "dept:" + d, open = isOpen(key);
+    const cls = ["org-card", "dept"];
+    if (term) cls.push(deptMatch.has(d) || forceOpen.has(key) ? "match" : "dim");
+    let html = `<li><div class="${cls.join(" ")}">
+      <div class="org-name">${esc(d)}</div>
+      <div class="org-role">${memberCount.get(d)} member(s)</div>
+      ${toggleBtn(key, open)}
+    </div>`;
+    if (open) html += `<ul>${f.roots.map(r => empNode(r, f)).join("")}</ul>`;
+    return html + "</li>";
+  };
+
+  const rootOpen = isOpen("root");
+  rootEl.innerHTML = `<ul class="org-roots"><li><div class="org-card root">
+      <div class="org-name">AVFX Solutions</div>
+      <div class="org-role">${staff.length} employees · ${depts.length} department(s)</div>
+      ${toggleBtn("root", rootOpen)}
+    </div>${rootOpen ? `<ul>${depts.map(deptNode).join("")}</ul>` : ""}</li></ul>`;
+}
+$("deptTreeRoot").addEventListener("click", e => {
+  const t = e.target.closest("[data-dept-toggle]"); if (!t) return;
+  const key = t.dataset.deptToggle;
+  if (deptCollapsed.has(key)) deptCollapsed.delete(key); else deptCollapsed.add(key);
+  renderDeptTree();
+});
+$("deptTreeSearch").addEventListener("input", e => { deptSearchText = e.target.value; renderDeptTree(); });
+$("deptExpandAll").addEventListener("click", () => { deptCollapsed.clear(); renderDeptTree(); });
+$("deptCollapseAll").addEventListener("click", () => {
+  [...new Set(staff.map(deptOf))].forEach(d => {
+    deptCollapsed.add("dept:" + d);
+    const members = staff.filter(e => deptOf(e) === d);
+    buildOrgForest(members).children.forEach((list, id) => { if (list.length) deptCollapsed.add(id); });
+  });
+  renderDeptTree();
+});
+
+// ---- Manager approvals ----
+function syncReportees() {
+  const meFull = { ...me, email: me.email || user.email };
+  reportees = staff.filter(e => e.id !== user.uid && isMgrOf(meFull, e));
+  $("navApprovals").classList.toggle("hidden", !reportees.length);
+  const key = reportees.map(e => e.id).sort().join(",");
+  if (key === reporteeKey) return;
+  reporteeKey = key;
+  teamUnsubs.forEach(f => f()); teamUnsubs = []; teamChunks = {}; teamLeaves = [];
+  const ids = reportees.map(e => e.id);
+  if (!ids.length) {
+    if ($("page-approvals").classList.contains("active")) go("dashboard");
+    return renderApprovals();
+  }
+  for (let i = 0; i < ids.length; i += 30) {
+    const chunk = ids.slice(i, i + 30);
+    teamUnsubs.push(onSnapshot(query(collection(db, "leaveRequests"), where("uid", "in", chunk)), s => {
+      teamChunks[i] = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      teamLeaves = Object.values(teamChunks).flat(); renderApprovals();
+    }, err => { console.error(err); toast("Unable to load team leave requests. Check Firestore rules."); }));
+  }
+}
+
+function renderApprovals() {
+  const f = $("apprFilter").value;
+  const pend = teamLeaves.filter(l => l.status === "pending");
+  $("apprPending").textContent = pend.length;
+  $("apprApproved").textContent = teamLeaves.filter(l => l.status === "approved").length;
+  $("apprReportees").textContent = reportees.length;
+  $("apprCount").textContent = pend.length; $("apprCount").style.display = pend.length ? "inline-block" : "none";
+  const rank = l => l.status === "pending" ? 0 : 1;
+  const list = teamLeaves.filter(l => f === "all" || l.status === f)
+    .sort((a, b) => rank(a) - rank(b) || String(b.fromDate).localeCompare(String(a.fromDate)));
+  $("apprTable").innerHTML = list.map(l => {
+    const nm = l.employeeName || (reportees.find(e => e.id === l.uid) || {}).name || "-";
+    return `<tr><td><b>${esc(nm)}</b><div class="sub-note">${esc(l.employeeId || "")}</div></td>
+      <td>${esc(l.type || l.leaveType)}</td><td>${fmtDate(l.fromDate)}</td><td>${fmtDate(l.toDate)}</td>
+      <td>${esc(l.days ?? daysBetween(l.fromDate, l.toDate))}</td>
+      <td>${esc(l.reason || "-")}${l.managerRemark ? `<div class="sub-note">Remark: ${esc(l.managerRemark)}</div>` : ""}</td>
+      <td>${badge(l.status)}</td>
+      <td>${l.status === "pending"
+        ? `<div class="act"><button class="btn green small" data-act="approved" data-id="${esc(l.id)}">Approve</button><button class="btn reject small" data-act="rejected" data-id="${esc(l.id)}">Reject</button></div>`
+        : (l.reviewedByName ? `<span style="font-size:11px;color:var(--muted)">by ${esc(l.reviewedByName)}</span>` : "")}</td></tr>`;
+  }).join("") || `<tr><td colspan="8" class="empty">No ${f === "all" ? "" : f + " "}requests.</td></tr>`;
+}
+$("apprFilter").addEventListener("change", renderApprovals);
+
+$("apprTable").addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const status = b.dataset.act, id = b.dataset.id;
+  let remark = "";
+  if (status === "rejected") { remark = prompt("Reason for rejection (optional):"); if (remark === null) return; }
+  else if (!confirm("Approve this leave request?")) return;
+  b.disabled = true;
+  try {
+    const ref = doc(db, "leaveRequests", id), cur = await getDoc(ref);
+    if (!cur.exists() || cur.data().status !== "pending") { toast("This request was already updated or cancelled."); return; }
+    await updateDoc(ref, { status, managerRemark: remark.trim(), reviewedBy: user.uid, reviewedByName: me.name || user.email, reviewedAt: serverTimestamp() });
+    toast(status === "approved" ? "Leave approved." : "Leave rejected.");
+  } catch (err) { console.error(err); toast("Action failed. Check Firestore rules."); b.disabled = false; }
+});
+
+// ---- Company feed ----
+let posts = [], postFiles = [], posting = false, feedTimer = null, feedLoaded = false;
+const openComments = new Set(), commentDrafts = new Map(), editingPosts = new Set(), editDrafts = new Map();
+const editRemovedImgs = new Map();   // postId -> Set of imageIds marked for removal
+const editNewImgs = new Map();       // postId -> array of {file, url}
+const MAX_POST_IMG = 15 * 1024 * 1024, MAX_POST_IMGS = 6;
+const BLANK_IMG = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+const imgCache = new Map(), imgWaiting = [], imgBusy = new Set();
+let imgActive = 0;
+const NOT_CONNECTED = "The feed is not connected to Google Drive yet. Add your Apps Script URL (FEED_API_URL) in the code.";
+
+const ago = v => {
+  const d = toDate(v); if (!d || isNaN(d)) return "just now";
+  const s = Math.floor((Date.now() - d) / 1000);
+  if (s < 60) return "just now";
+  const m = Math.floor(s / 60); if (m < 60) return `${m}m ago`;
+  const h = Math.floor(m / 60); if (h < 24) return `${h}h ago`;
+  const dd = Math.floor(h / 24); if (dd < 7) return `${dd}d ago`;
+  return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+};
+
+async function feedCall(action, payload = {}) {
+  if (!FEED_API_URL) throw new Error(NOT_CONNECTED);
+  const idToken = await user.getIdToken();
+  const r = await fetch(FEED_API_URL, { method: "POST", body: JSON.stringify({
+    action, idToken, employeeId: me.employeeId || "", employeeName: me.name || user.email, authorPosition: me.position || "", ...payload }) });
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || "Feed request failed"); return j;
+}
+async function loadFeed() {
+  if (!user || !me) return;
+  if (!FEED_API_URL) { renderFeed(); return; }
+  try { const j = await feedCall("list"); posts = j.posts || []; feedLoaded = true; renderFeed(); }
+  catch (err) { console.error(err); if (!feedLoaded) toast("Unable to load feed: " + err.message); }
+}
+function startFeed() {
+  clearInterval(feedTimer); feedLoaded = false; loadFeed();
+  feedTimer = setInterval(() => { if (!document.hidden && !posting && !editingPosts.size) loadFeed(); }, 30000);
+}
+const applyPost = p => { posts = posts.map(x => x.id === p.id ? p : x); renderFeed(); };
+
+function postCard(p) {
+  const likes = Array.isArray(p.likes) ? p.likes : [], liked = likes.includes(user.uid);
+  const cms = Array.isArray(p.comments) ? p.comments : [], open = openComments.has(p.id);
+  const mine = p.uid === user.uid, ids = Array.isArray(p.imageIds) ? p.imageIds : [];
+  const editing = editingPosts.has(p.id);
+  const removed = editRemovedImgs.get(p.id) || new Set();
+  const newImgs = editNewImgs.get(p.id) || [];
+  const cmHtml = cms.map(c => `<div class="cm"><div class="avatar">${esc(initials(c.name))}</div>
+    <div class="cm-body"><b>${esc(c.name || "Employee")}</b><span class="t">${esc(ago(c.at))}</span>${c.uid === user.uid ? `<button type="button" class="cm-del" data-del-c="${esc(c.id)}" data-pid="${esc(p.id)}">Delete</button>` : ""}
+    <p>${esc(c.text)}</p></div></div>`).join("");
+  return `<div class="post">
+    <div class="post-head"><div class="avatar">${esc(initials(p.authorName))}</div>
+      <div class="who"><b>${esc(p.authorName || "Employee")}</b><small>${esc(p.authorPosition || "")}${p.authorPosition ? " · " : ""}${esc(ago(p.createdAt))}${p.editedAt ? " · edited" : ""}</small></div>
+      ${mine ? `<button type="button" class="post-del" data-edit-post="${esc(p.id)}" title="Edit post">✏️</button><button type="button" class="post-del" data-del-post="${esc(p.id)}" title="Delete post">🗑</button>` : ""}</div>
+    ${editing
+      ? `<div class="post-text">
+           <textarea data-edit-input="${esc(p.id)}" maxlength="3000" style="min-height:90px">${esc(editDrafts.has(p.id) ? editDrafts.get(p.id) : (p.text || ""))}</textarea>
+           <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+             <label class="btn light small" for="editImg_${esc(p.id)}">📷 Add photos</label>
+             <input type="file" id="editImg_${esc(p.id)}" class="hidden" accept=".jpg,.jpeg,.png,.gif,.webp" multiple data-edit-add="${esc(p.id)}">
+             <button type="button" class="btn small" data-save-edit="${esc(p.id)}">Save</button>
+             <button type="button" class="btn light small" data-cancel-edit="${esc(p.id)}">Cancel</button>
+           </div>
+           <div class="prev-grid edit-mode" style="margin-top:10px">
+             ${ids.filter(id => !removed.has(id)).map(id => `
+               <div class="pv">
+                 <img data-imgid="${esc(id)}" src="${BLANK_IMG}" alt="">
+                 <button type="button" class="rm" data-edit-rm-img="${esc(id)}" data-pid="${esc(p.id)}" aria-label="Remove image">✕</button>
+               </div>`).join("")}
+             ${newImgs.map((x, i) => `
+               <div class="pv new">
+                 <img src="${x.url}" alt="">
+                 <span class="num">new</span>
+                 <button type="button" class="rm" data-edit-rm-new="${i}" data-pid="${esc(p.id)}" aria-label="Remove new image">✕</button>
+               </div>`).join("")}
+           </div>
+         </div>`
+      : p.text ? `<div class="post-text">${esc(p.text)}</div>` : ""}
+    ${!editing && ids.length ? `<div class="gallery g${Math.min(ids.length, 6)}">${ids.map(id => `<a href="#" data-zoom="${esc(id)}" style="cursor:zoom-in"><img data-imgid="${esc(id)}" src="${BLANK_IMG}" alt="Post image"></a>`).join("")}</div>` : ""}
+    <div class="post-stats"><span>${likes.length ? "👍 " + likes.length : ""}</span><span>${cms.length ? cms.length + " comment" + (cms.length > 1 ? "s" : "") : ""}</span></div>
+    <div class="post-bar"><button type="button" class="${liked ? "on" : ""}" data-like="${esc(p.id)}">👍 ${liked ? "Liked" : "Like"}</button>
+      <button type="button" data-toggle-c="${esc(p.id)}">💬 Comment</button></div>
+    ${open ? `<div class="comments">${cmHtml}
+      <div class="cm-new"><input type="text" maxlength="500" placeholder="Write a comment…" data-cinput="${esc(p.id)}">
+      <button type="button" class="btn small" data-send-c="${esc(p.id)}">Send</button></div></div>` : ""}
+  </div>`;
+}
+function fillFeed(el, list, emptyMsg) {
+  if (!el) return;
+  const act = document.activeElement, focusId = act && act.dataset && el.contains(act) ? act.dataset.cinput : null;
+  el.innerHTML = list.map(postCard).join("") || `<div class="card empty">${emptyMsg}</div>`;
+  el.querySelectorAll("[data-cinput]").forEach(i => { i.value = commentDrafts.get(i.dataset.cinput) || ""; });
+  hydrateImages(el);
+  if (focusId) { const f = el.querySelector(`[data-cinput="${CSS.escape(focusId)}"]`); if (f) { f.focus(); const n = f.value.length; f.setSelectionRange(n, n); } }
+}
+function renderFeed() {
+  if (!user || !me) return;
+  const none = FEED_API_URL ? null : NOT_CONNECTED;
+  fillFeed($("feedList"), posts.filter(p => p.uid !== user.uid), none || (feedLoaded ? "No posts from your colleagues yet." : "Loading posts…"));
+  fillFeed($("myPostsList"), posts.filter(p => p.uid === user.uid), none || (feedLoaded ? "You haven't posted anything yet. Share your first update above!" : "Loading…"));
+}
+const feedBoth = {
+  addEventListener(t, f) { [$("feedList"), $("myPostsList")].forEach(el => el.addEventListener(t, f)); },
+  querySelector(q) { return $("feedList").querySelector(q) || $("myPostsList").querySelector(q); }
+};
+
+function hydrateImages(el) {
+  el.querySelectorAll("img[data-imgid]").forEach(im => {
+    const id = im.dataset.imgid;
+    if (imgCache.has(id)) { im.src = imgCache.get(id); return; }
+    if (!imgWaiting.includes(id) && !imgBusy.has(id)) imgWaiting.push(id);
+  });
+  pumpImages();
+}
+function pumpImages() {
+  while (imgActive < 3 && imgWaiting.length) {
+    const id = imgWaiting.shift(); imgActive++; imgBusy.add(id);
+    feedCall("image", { id }).then(j => {
+      imgCache.set(id, j.data);
+      document.querySelectorAll(`img[data-imgid="${CSS.escape(id)}"]`).forEach(x => { x.src = j.data; });
+    }).catch(err => console.error(err)).finally(() => { imgActive--; imgBusy.delete(id); pumpImages(); });
+  }
+}
+document.addEventListener("click", e => {
+  const z = e.target.closest("[data-zoom]");
+  if (z) { e.preventDefault(); const src = imgCache.get(z.dataset.zoom); if (src) { $("lbImg").src = src; $("lightbox").classList.remove("hidden"); } }
+  else if (e.target.closest("#lightbox")) $("lightbox").classList.add("hidden");
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("lightbox").classList.add("hidden"); });
+
+// ---- composer ----
+function renderPostPreviews() {
+  const g = $("postPrevGrid"), n = postFiles.length;
+  g.innerHTML = postFiles.map((x, i) => `<div class="pv" draggable="true" data-i="${i}"><img src="${x.url}" alt="" draggable="false"><span class="num">${i + 1}</span>
+    <button type="button" class="rm" data-rm="${i}" aria-label="Remove photo">✕</button></div>`).join("");
+  g.classList.toggle("hidden", !n);
+  $("postFileName").textContent = n ? `${n} photo${n > 1 ? "s" : ""} selected${n > 1 ? " · drag to reorder" : ""}` : "";
+}
+function clearPostImages() {
+  postFiles.forEach(x => URL.revokeObjectURL(x.url)); postFiles = []; $("postImage").value = ""; renderPostPreviews();
+}
+$("postImage").addEventListener("change", e => {
+  for (const f of [...e.target.files]) {
+    if (postFiles.length >= MAX_POST_IMGS) { toast(`You can add up to ${MAX_POST_IMGS} photos per post.`); break; }
+    const ext = (f.name.split(".").pop() || "").toLowerCase();
+    if (!["jpg", "jpeg", "png", "gif", "webp"].includes(ext)) { toast(`${f.name}: choose JPG, PNG, GIF or WEBP.`); continue; }
+    if (f.size > MAX_POST_IMG) { toast(`${f.name} is larger than 15 MB.`); continue; }
+    postFiles.push({ file: f, url: URL.createObjectURL(f) });
+  }
+  e.target.value = ""; renderPostPreviews();
+});
+const swapPostFiles = (i, j) => {
+  if (i === j || i == null || j == null || i < 0 || j < 0 || i >= postFiles.length || j >= postFiles.length) return;
+  [postFiles[i], postFiles[j]] = [postFiles[j], postFiles[i]]; renderPostPreviews();
+};
+let dragIdx = null;
+$("postPrevGrid").addEventListener("click", e => {
+  const rm = e.target.closest("[data-rm]");
+  if (rm) { const [x] = postFiles.splice(+rm.dataset.rm, 1); URL.revokeObjectURL(x.url); renderPostPreviews(); }
+});
+$("postPrevGrid").addEventListener("dragstart", e => {
+  const t = e.target.closest(".pv"); if (!t) return;
+  dragIdx = +t.dataset.i; t.classList.add("drag"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(dragIdx));
+});
+$("postPrevGrid").addEventListener("dragover", e => {
+  const t = e.target.closest(".pv"); if (dragIdx === null || !t) return;
+  e.preventDefault(); e.dataTransfer.dropEffect = "move";
+  $("postPrevGrid").querySelectorAll(".over").forEach(x => x !== t && x.classList.remove("over")); t.classList.add("over");
+});
+$("postPrevGrid").addEventListener("drop", e => {
+  const t = e.target.closest(".pv"); if (dragIdx === null || !t) return;
+  e.preventDefault(); const from = dragIdx; dragIdx = null; swapPostFiles(from, +t.dataset.i);
+});
+$("postPrevGrid").addEventListener("dragend", () => { dragIdx = null; $("postPrevGrid").querySelectorAll(".drag,.over").forEach(x => x.classList.remove("drag", "over")); });
+
+async function compressImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const i = new Image(); i.onload = () => resolve(i); i.onerror = () => reject(new Error("Could not read " + file.name)); i.src = url;
+    });
+    for (const [maxSide, quality] of [[1600, .85], [1400, .75], [1200, .65], [1000, .55]]) {
+      const r = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(img.width * r)); c.height = Math.max(1, Math.round(img.height * r));
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      const data = c.toDataURL("image/jpeg", quality).split(",")[1];
+      if (data.length < 2.5 * 1024 * 1024) return data;
+    }
+    throw new Error(file.name + " is too large");
+  } finally { URL.revokeObjectURL(url); }
+}
+
+$("postBtn").addEventListener("click", async () => {
+  if (posting) return;
+  const text = $("postText").value.trim();
+  if (!text && !postFiles.length) return toast("Write something or add a photo first.");
+  if (!FEED_API_URL) return toast(NOT_CONNECTED);
+  posting = true; $("postBtn").disabled = true; $("postBtn").textContent = "Posting…";
+  try {
+    const images = [];
+    for (let i = 0; i < postFiles.length; i++) {
+      const f = postFiles[i].file;
+      images.push({ name: `${i + 1}_${f.name.replace(/\.[^.]+$/, "")}.jpg`, mime: "image/jpeg", data: await compressImage(f) });
+    }
+    const j = await feedCall("create", { text, images });
+    (j.post.imageIds || []).forEach((id, i) => { if (images[i]) imgCache.set(id, "data:image/jpeg;base64," + images[i].data); });
+    posts = [j.post, ...posts.filter(x => x.id !== j.post.id)]; feedLoaded = true; renderFeed();
+    $("postText").value = ""; clearPostImages(); toast("Posted.");
+  } catch (err) { console.error(err); toast("Unable to post: " + (err.message || err)); }
+  posting = false; $("postBtn").disabled = false; $("postBtn").textContent = "Post";
+});
+
+// ---- like / comment / delete ----
+async function sendComment(pid) {
+  const text = (commentDrafts.get(pid) || "").trim(); if (!text) return;
+  commentDrafts.set(pid, ""); renderFeed();
+  try { applyPost((await feedCall("comment", { postId: pid, text })).post); }
+  catch (err) { console.error(err); commentDrafts.set(pid, text); renderFeed(); toast("Unable to comment: " + err.message); }
+}
+feedBoth.addEventListener("input", e => {
+  const i = e.target.closest("[data-cinput]"); if (i) commentDrafts.set(i.dataset.cinput, i.value);
+});
+feedBoth.addEventListener("keydown", e => {
+  const i = e.target.closest("[data-cinput]"); if (i && e.key === "Enter") { e.preventDefault(); sendComment(i.dataset.cinput); }
+});
+feedBoth.addEventListener("click", async e => {
+  const like = e.target.closest("[data-like]"), tog = e.target.closest("[data-toggle-c]"), send = e.target.closest("[data-send-c]"),
+    dp = e.target.closest("[data-del-post]"), dc = e.target.closest("[data-del-c]");
+  try {
+    if (like) {
+      const p = posts.find(x => x.id === like.dataset.like); if (!p) return;
+      const had = (p.likes || []).includes(user.uid);
+      p.likes = had ? p.likes.filter(u => u !== user.uid) : [...(p.likes || []), user.uid]; renderFeed();
+      try { applyPost((await feedCall("like", { postId: p.id })).post); } catch (err) { loadFeed(); throw err; }
+    } else if (tog) {
+      const id = tog.dataset.toggleC;
+      if (openComments.has(id)) openComments.delete(id); else openComments.add(id);
+      renderFeed();
+      const inp = feedBoth.querySelector(`[data-cinput="${CSS.escape(id)}"]`); if (inp) inp.focus();
+    } else if (send) {
+      await sendComment(send.dataset.sendC);
+    } else if (dp) {
+      if (!confirm("Delete this post?")) return;
+      await feedCall("delete", { postId: dp.dataset.delPost });
+      posts = posts.filter(x => x.id !== dp.dataset.delPost); renderFeed(); toast("Post deleted.");
+    } else if (dc) {
+      if (!confirm("Delete this comment?")) return;
+      applyPost((await feedCall("delcomment", { postId: dc.dataset.pid, commentId: dc.dataset.delC })).post);
+    }
+  } catch (err) { console.error(err); toast("Action failed: " + err.message); }
+});
+setInterval(() => { if (me && !editingPosts.size && !document.activeElement?.dataset?.cinput) renderFeed(); }, 60000);
+
+// ---- edit your own posts ----
+feedBoth.addEventListener("input", e => {
+  const t = e.target.closest("[data-edit-input]"); if (t) editDrafts.set(t.dataset.editInput, t.value);
+});
+
+// edit image add / remove handlers
+feedBoth.addEventListener("change", e => {
+  const inp = e.target.closest("[data-edit-add]");
+  if (!inp) return;
+  const pid = inp.dataset.editAdd;
+  const p = posts.find(x => x.id === pid); if (!p) return;
+  const removed = editRemovedImgs.get(pid) || new Set();
+  const existingCount = (p.imageIds || []).filter(id => !removed.has(id)).length;
+  const newImgs = editNewImgs.get(pid) || [];
+  for (const f of [...inp.files]) {
+    if (existingCount + newImgs.length >= MAX_POST_IMGS) { toast(`You can have up to ${MAX_POST_IMGS} photos per post.`); break; }
+    const ext = (f.name.split(".").pop() || "").toLowerCase();
+    if (!["jpg", "jpeg", "png", "gif", "webp"].includes(ext)) { toast(`${f.name}: choose JPG, PNG, GIF or WEBP.`); continue; }
+    if (f.size > MAX_POST_IMG) { toast(`${f.name} is larger than 15 MB.`); continue; }
+    newImgs.push({ file: f, url: URL.createObjectURL(f) });
+  }
+  inp.value = "";
+  editNewImgs.set(pid, newImgs);
+  renderFeed();
+});
+
+feedBoth.addEventListener("click", e => {
+  const rmOld = e.target.closest("[data-edit-rm-img]");
+  const rmNew = e.target.closest("[data-edit-rm-new]");
+  if (rmOld) {
+    const pid = rmOld.dataset.pid;
+    const set = editRemovedImgs.get(pid) || new Set();
+    set.add(rmOld.dataset.editRmImg);
+    editRemovedImgs.set(pid, set);
+    renderFeed();
+  } else if (rmNew) {
+    const pid = rmNew.dataset.pid;
+    const list = editNewImgs.get(pid) || [];
+    const [x] = list.splice(+rmNew.dataset.editRmNew, 1);
+    if (x) URL.revokeObjectURL(x.url);
+    editNewImgs.set(pid, list);
+    renderFeed();
+  }
+});
+
+feedBoth.addEventListener("click", async e => {
+  const ed = e.target.closest("[data-edit-post]"), sv = e.target.closest("[data-save-edit]"), cn = e.target.closest("[data-cancel-edit]");
+  if (ed) {
+    const p = posts.find(x => x.id === ed.dataset.editPost); if (!p || p.uid !== user.uid) return;
+    editingPosts.add(p.id); editDrafts.set(p.id, p.text || ""); renderFeed();
+    const t = document.querySelector('[data-edit-input="' + CSS.escape(p.id) + '"]');
+    if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+  } else if (cn) {
+    const id = cn.dataset.cancelEdit;
+    editingPosts.delete(id); editDrafts.delete(id);
+    editRemovedImgs.delete(id);
+    (editNewImgs.get(id) || []).forEach(x => URL.revokeObjectURL(x.url));
+    editNewImgs.delete(id);
+    renderFeed();
+  } else if (sv) {
+    const id = sv.dataset.saveEdit, p = posts.find(x => x.id === id); if (!p) return;
+    const text = (editDrafts.has(id) ? editDrafts.get(id) : (p.text || "")).trim();
+    const removed = [...(editRemovedImgs.get(id) || [])];
+    const newImgs = editNewImgs.get(id) || [];
+    const remaining = (p.imageIds || []).filter(x => !removed.includes(x));
+    if (!text && !remaining.length && !newImgs.length) return toast("A post can't be empty.");
+    sv.disabled = true; sv.textContent = "Saving…";
+    try {
+      const images = [];
+      for (let i = 0; i < newImgs.length; i++) {
+        const f = newImgs[i].file;
+        images.push({ name: `edit_${Date.now()}_${i}.jpg`, mime: "image/jpeg", data: await compressImage(f) });
+      }
+      const j = await feedCall("edit", { postId: id, text, removeImageIds: removed, images });
+      // cache the newly-uploaded images so they show immediately
+      const newIds = j.post.imageIds || [];
+      if (images.length) newIds.slice(-images.length).forEach((iid, i) => {
+        if (images[i]) imgCache.set(iid, "data:image/jpeg;base64," + images[i].data);
+      });
+      editingPosts.delete(id); editDrafts.delete(id);
+      editRemovedImgs.delete(id);
+      newImgs.forEach(x => URL.revokeObjectURL(x.url));
+      editNewImgs.delete(id);
+      applyPost(j.post); toast("Post updated.");
+    } catch (err) { console.error(err); sv.disabled = false; sv.textContent = "Save"; toast("Unable to update: " + err.message); }
+  }
+});
+
+// ---- Notice board ----
+let notices = [], noticeAdmin = false, noticeTimer = null, noticePosting = false;
+const noticeImgBusy = new Set();
+const isImg = f => /^image\//.test(f.mime || "");
+
+async function loadNotices() {
+  if (!user || !me) return;
+  try { const j = await feedCall("noticeList"); notices = j.notices || []; noticeAdmin = !!j.isAdmin; renderNotices(); }
+  catch (err) { console.error(err); }
+}
+function renderNotices() {
+  $("noticeNewBtn").classList.toggle("hidden", !noticeAdmin);
+  if (!noticeAdmin) $("noticeForm").classList.add("hidden");
+  $("noticeList").innerHTML = notices.map(n => {
+    const files = n.files || [], imgs = files.filter(isImg), docs = files.filter(f => !isImg(f));
+    return `<div class="notice ${n.pinned ? "pinned" : ""}">
+      <div class="nh"><div><b>${esc(n.title)}</b> ${n.pinned ? '<span class="badge orange">📌 Pinned</span>' : ""}
+        <small>${esc(n.createdByName || "Admin")} · ${esc(ago(n.createdAt))}</small></div>
+        ${noticeAdmin ? `<button type="button" class="post-del" data-ndel="${esc(n.id)}" title="Delete notice">🗑</button>` : ""}</div>
+      ${n.text ? `<div class="nt">${esc(n.text)}</div>` : ""}
+      ${imgs.length ? `<div class="n-imgs">${imgs.map(f => `<a href="#" data-zoom="${esc(f.id)}"><img data-nfile="${esc(f.id)}" src="${BLANK_IMG}" alt="${esc(f.name)}"></a>`).join("")}</div>` : ""}
+      ${docs.length ? `<div class="n-files">${docs.map(f => `<div class="doc-row"><div class="doc-icon">${esc((f.name.split(".").pop() || "file").slice(0, 4).toUpperCase())}</div>
+        <div class="doc-info"><div class="doc-name" title="${esc(f.name)}">${esc(f.name)}</div><div class="doc-meta">${esc(fmtSize(f.size))}</div></div>
+        <div class="doc-actions"><button type="button" class="btn light small" data-nview="${esc(f.id)}">View</button>
+        <button type="button" class="btn light small" data-ndl="${esc(f.id)}">Download</button></div></div>`).join("")}</div>` : ""}
+    </div>`;
+  }).join("") || `<div class="empty" style="padding:22px;text-align:center;color:var(--muted)">No notices right now.</div>`;
+  hydrateNoticeImages();
+}
+function hydrateNoticeImages() {
+  $("noticeList").querySelectorAll("img[data-nfile]").forEach(im => {
+    const id = im.dataset.nfile;
+    if (imgCache.has(id)) { im.src = imgCache.get(id); return; }
+    if (noticeImgBusy.has(id)) return;
+    noticeImgBusy.add(id);
+    feedCall("noticeFile", { id }).then(j => {
+      imgCache.set(id, j.data);
+      document.querySelectorAll(`img[data-nfile="${CSS.escape(id)}"]`).forEach(x => { x.src = j.data; });
+    }).catch(err => console.error(err)).finally(() => noticeImgBusy.delete(id));
+  });
+}
+
+// view / download / delete
+$("noticeList").addEventListener("click", async e => {
+  const v = e.target.closest("[data-nview]"), d = e.target.closest("[data-ndl]"), del = e.target.closest("[data-ndel]");
+  if (del) {
+    if (!confirm("Delete this notice and its files?")) return;
+    try { await feedCall("noticeDelete", { noticeId: del.dataset.ndel }); toast("Notice deleted."); loadNotices(); }
+    catch (err) { console.error(err); toast("Unable to delete: " + err.message); }
+    return;
+  }
+  const btn = v || d; if (!btn) return;
+  const id = v ? v.dataset.nview : d.dataset.ndl;
+  const win = v ? window.open("", "_blank") : null;
+  btn.disabled = true;
+  try {
+    const j = await feedCall("noticeFile", { id });
+    const blob = await (await fetch(j.data)).blob(), url = URL.createObjectURL(blob);
+    if (v) { if (win) win.location = url; else window.open(url, "_blank"); }
+    else { const a = document.createElement("a"); a.href = url; a.download = j.name || "file"; document.body.appendChild(a); a.click(); a.remove(); }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (err) { console.error(err); if (win) win.close(); toast("Could not open file: " + err.message); }
+  btn.disabled = false;
+});
+
+// admin composer
+$("noticeNewBtn").addEventListener("click", () => $("noticeForm").classList.toggle("hidden"));
+$("noticeCancelBtn").addEventListener("click", () => {
+  $("noticeForm").classList.add("hidden"); $("noticeTitle").value = ""; $("noticeText").value = "";
+  $("noticeFiles").value = ""; $("noticePin").checked = false; $("noticeProgress").textContent = "";
+});
+$("noticePostBtn").addEventListener("click", async () => {
+  if (noticePosting) return;
+  const title = $("noticeTitle").value.trim(), text = $("noticeText").value.trim();
+  const files = [...$("noticeFiles").files];
+  if (!title) return toast("Enter a notice title.");
+  if (files.length > 5) return toast("You can attach up to 5 files.");
+  for (const f of files) {
+    const ext = (f.name.split(".").pop() || "").toLowerCase();
+    if (!ALLOWED_DOC_EXT.includes(ext)) return toast(`${f.name}: file type not allowed.`);
+    if (f.size > MAX_DOC_SIZE) return toast(`${f.name} is larger than 10 MB.`);
+  }
+  noticePosting = true; $("noticePostBtn").disabled = true;
+  try {
+    const out = [];
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i], ext = (f.name.split(".").pop() || "").toLowerCase();
+      $("noticeProgress").textContent = `Preparing ${i + 1} of ${files.length}…`;
+      if (["jpg", "jpeg", "png"].includes(ext)) out.push({ name: f.name.replace(/\.[^.]+$/, "") + ".jpg", data: await compressImage(f) });
+      else out.push({ name: f.name, data: await fileToBase64(f) });
+    }
+    $("noticeProgress").textContent = "Publishing…";
+    await feedCall("noticeCreate", { title, text, pinned: $("noticePin").checked, files: out });
+    $("noticeCancelBtn").click(); toast("Notice published."); await loadNotices();
+  } catch (err) { console.error(err); $("noticeProgress").textContent = ""; toast("Unable to publish: " + err.message); }
+  noticePosting = false; $("noticePostBtn").disabled = false;
+});
+
+// ---- Map viewer ----
+function closeMap() { $("mapModal").classList.add("hidden"); $("mapFrame").src = "about:blank"; }
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-map]");
+  if (b) {
+    const [lat, lng, acc] = b.dataset.map.split(",");
+    $("mapTitle").textContent = b.dataset.title || "Location";
+    $("mapFrame").src = `https://maps.google.com/maps?q=${lat},${lng}&z=17&output=embed`;
+    $("mapInfo").textContent = `${lat}, ${lng}` + (+acc ? ` · accurate to about ${acc} m` : "");
+    $("mapOpen").href = `https://www.google.com/maps?q=${lat},${lng}`;
+    $("mapModal").classList.remove("hidden");
+  } else if (e.target === $("mapModal") || e.target.closest("#mapClose")) closeMap();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeMap(); });
+
+function renderProfile() {
+  const f = [["Employee ID", me.employeeId], ["Email", me.email || user.email], ["Phone", me.phone], ["Department", me.department], ["Designation", me.position],
+    ["Employment type", me.employmentType], ["Date of joining", me.dateOfJoining ? fmtDate(me.dateOfJoining) : ""], ["Work location", me.workLocation],
+    ["Reporting manager", me.reportingManager], ["Emergency contact", me.emergencyContact]];
+  $("profileGrid").innerHTML = f.map(([k, v]) => `<div><small>${k}</small><span>${esc(v || "—")}</span></div>`).join("");
+}
+</script>
+</body>
+</html>
