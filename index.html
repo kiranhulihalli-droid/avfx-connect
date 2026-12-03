@@ -20,6 +20,8 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 .switch{text-align:center;font-size:13px;color:var(--muted);margin-top:18px}.switch a{color:var(--red);font-weight:700;text-decoration:none}
 label{display:block;font-size:12px;font-weight:700;color:#444;margin-bottom:6px}
 .field{margin-bottom:14px}
+.forgot{text-align:right;font-size:13px;margin:-4px 0 14px}.forgot a{color:var(--red);font-weight:700;text-decoration:none}.forgot a:hover{text-decoration:underline}
+.msg.ok{background:#e8f6ee;border-color:#b7e2c7;color:#136c3a}
 input,select,textarea{width:100%;padding:11px 12px;border:1px solid #ddd;border-radius:7px;outline:none;font-size:13px;background:#fff}
 input:focus,select:focus,textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,50,40,.1)}
 input[readonly]#loginEmail{background:#f5f6f8;color:#555}
@@ -274,8 +276,10 @@ td{padding:13px 16px;border-top:1px solid var(--border)}
       <div class="field"><label>Email Address</label><input type="email" id="loginEmail" placeholder="Enter your email" autocomplete="username" required></div>
       <div class="field hidden" id="pwField"><label id="pwLabel">Password</label><input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password"></div>
       <div class="field hidden" id="pw2Field"><label>Confirm Password</label><input type="password" id="loginPassword2" placeholder="Re-enter your password" autocomplete="new-password"></div>
+      <p class="forgot hidden" id="forgotWrap"><a href="#" id="forgotLink">Forgot password?</a></p>
       <button class="btn full" id="loginBtn" type="submit">Continue</button>
     </form>
+    <p class="switch hidden" id="haveAccount"><a href="#" id="haveAccountLink">Already set a password? Log in</a></p>
     <p class="switch hidden" id="changeEmail"><a href="#" id="changeEmailLink">Use a different email</a></p>
   </div>
 </div>
@@ -523,7 +527,7 @@ td{padding:13px 16px;border-top:1px solid var(--border)}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, fetchSignInMethodsForEmail, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, fetchSignInMethodsForEmail, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp, Timestamp, arrayUnion, arrayRemove, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
@@ -577,7 +581,7 @@ let teamAtt = [], approvedLeaves = [], statusUnsubs = [], statusDate = "";
 
 // ---- Auth / email-first login ----
 let loginStep = "email"; // email -> login (password set) | setup (first time, set password)
-const loginMsg = m => { $("loginMsg").classList.toggle("hidden", !m); $("loginMsg").textContent = m || ""; };
+const loginMsg = (m, ok) => { $("loginMsg").classList.toggle("hidden", !m); $("loginMsg").classList.toggle("ok", !!ok); $("loginMsg").textContent = m || ""; };
 const btnLabel = () => loginStep === "email" ? "Continue" : loginStep === "setup" ? "Set password & Login" : "Login";
 function setStep(step, msg) {
   loginStep = step;
@@ -586,6 +590,8 @@ function setStep(step, msg) {
   $("pwField").classList.toggle("hidden", isEmail);
   $("pw2Field").classList.toggle("hidden", step !== "setup");
   $("changeEmail").classList.toggle("hidden", isEmail);
+  $("forgotWrap").classList.toggle("hidden", step !== "login");
+  $("haveAccount").classList.toggle("hidden", step !== "setup");
   $("loginTitle").textContent = step === "setup" ? "Set your password" : "Employee Login";
   $("pwLabel").textContent = step === "setup" ? "New Password" : "Password";
   $("loginBtn").textContent = btnLabel();
@@ -601,6 +607,7 @@ function showLogin(msg) {
 
 // find the employee document by email (added by admin)
 async function findEmployeeByEmail(email) {
+  email = String(email || "").trim();
   for (const v of new Set([email, email.toLowerCase()])) {
     const s = await getDocs(query(collection(db, "employees"), where("email", "==", v), limit(1)));
     if (!s.empty) return s.docs[0];
@@ -612,10 +619,18 @@ async function isRegistered(email) {
   return !!(await findEmployeeByEmail(email));
 }
 // first-time password: move the admin-created employee record to this auth uid
+let claimError = "";
 async function claimByEmail(u) {
+  claimError = "";
+  let step = "lookup";
   try {
-    const old = await findEmployeeByEmail(u.email || "");
-    if (!old) return null;
+    let old = await findEmployeeByEmail(u.email || "");
+    if (!old) {
+      // record may already be linked to this login under a different document id
+      const s = await getDocs(query(collection(db, "employees"), where("uid", "==", u.uid), limit(1)));
+      if (!s.empty) old = s.docs[0];
+    }
+    if (!old) { claimError = "no-record"; return null; }
 
     // The user has successfully created/signed in to a Firebase Auth account.
     // Mark the employee record as claimed and move it under the Auth UID.
@@ -623,10 +638,13 @@ async function claimByEmail(u) {
       ...old.data(),
       email: u.email || old.data().email || "",
       uid: u.uid,
-      passwordSet: true
+      passwordSet: true,
+      claimedFrom: old.id   // lets the Firestore rules verify the record being claimed
     };
 
-    await setDoc(doc(db, "employees", u.uid), employeeData, { merge: true });
+    step = "link";
+    await setDoc(doc(db, "employees", u.uid), employeeData);
+    step = "read";
 
     // Delete the old email-keyed document only after the UID document is saved.
     if (old.id !== u.uid) {
@@ -638,6 +656,7 @@ async function claimByEmail(u) {
     return await getDoc(doc(db, "employees", u.uid));
   } catch (e) {
     console.error("Unable to claim employee record:", e);
+    claimError = step + ": " + (e.code || e.message || "unknown");
     return null;
   }
 }
@@ -660,7 +679,8 @@ async function checkEmail(email) {
   // Do not treat the document ID or UID alone as proof that a password exists.
   // This is important for admin-created employee records that have not yet
   // completed their first-time password setup.
-  let hasPassword = data.passwordSet === true;
+  // A record whose document ID is not the email has already been claimed by a login.
+  let hasPassword = data.passwordSet === true || (d.id !== normalizedEmail && !!data.uid);
 
   // Check Firebase Auth when the project allows this lookup. Some Firebase
   // projects enable Email Enumeration Protection, in which case this lookup
@@ -687,7 +707,12 @@ onAuthStateChanged(auth, async u => {
   try {
     let snap = await getDoc(doc(db, "employees", u.uid));
     if (!snap.exists()) snap = await claimByEmail(u);
-    if (!snap || !snap.exists()) { await signOut(auth); return showLogin("This email is not registered. Contact the administrator."); }
+    if (!snap || !snap.exists()) {
+      await signOut(auth);
+      return showLogin(claimError && claimError !== "no-record"
+        ? "Your login worked, but your employee profile could not be linked (" + claimError + "). Contact the administrator."
+        : "This email is not registered. Contact the administrator.");
+    }
     const data = snap.data();
     if (String(data.status || "").toLowerCase() !== "active") {
       await signOut(auth); return showLogin("Your account is awaiting admin approval or is inactive.");
@@ -712,13 +737,33 @@ $("loginForm").addEventListener("submit", async e => {
     }
   } catch (err) {
     console.error(err);
-    if (err.code === "auth/email-already-in-use") setStep("login", "An account already exists for this email. Enter your existing password to log in.");
+    if (err.code === "auth/email-already-in-use") {
+      try { await signInWithEmailAndPassword(auth, email, pw); }
+      catch (e2) { setStep("login", "A password is already set for this email. Enter it to log in, or use Forgot password."); }
+    }
     else if (["auth/invalid-credential", "auth/wrong-password"].includes(err.code)) loginMsg("Incorrect password.");
     else if (err.code === "permission-denied") loginMsg("Unable to verify your email. Check Firestore rules.");
     else loginMsg(err.message || "Something went wrong.");
   }
   $("loginBtn").disabled = false; $("loginBtn").textContent = btnLabel();
 });
+$("forgotLink").addEventListener("click", async e => {
+  e.preventDefault();
+  const email = $("loginEmail").value.trim();
+  if (!email) return loginMsg("Enter your email address first.");
+  const link = $("forgotLink"); link.style.pointerEvents = "none";
+  try {
+    await sendPasswordResetEmail(auth, email);
+    loginMsg("Password reset link sent to " + email + ". Check your inbox (and spam folder), then log in with your new password.", true);
+  } catch (err) {
+    console.error(err);
+    if (err.code === "auth/too-many-requests") loginMsg("Too many attempts. Please try again later.");
+    else if (err.code === "auth/invalid-email") loginMsg("Enter a valid email address.");
+    else loginMsg("If this email has an account, a reset link has been sent.", true);
+  }
+  link.style.pointerEvents = "";
+});
+$("haveAccountLink").addEventListener("click", e => { e.preventDefault(); setStep("login"); });
 $("changeEmailLink").addEventListener("click", e => { e.preventDefault(); setStep("email"); $("loginEmail").focus(); });
 // admin invite link can prefill the email: https://<you>.github.io/<repo>/employee.html?email=name@company.com
 const preEmail = new URLSearchParams(location.search).get("email");
