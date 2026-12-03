@@ -616,24 +616,65 @@ async function claimByEmail(u) {
   try {
     const old = await findEmployeeByEmail(u.email || "");
     if (!old) return null;
-    await setDoc(doc(db, "employees", u.uid), { ...old.data(), uid: u.uid });
-    if (old.id !== u.uid) { try { await deleteDoc(old.ref); } catch (_) {} }
+
+    // The user has successfully created/signed in to a Firebase Auth account.
+    // Mark the employee record as claimed and move it under the Auth UID.
+    const employeeData = {
+      ...old.data(),
+      email: u.email || old.data().email || "",
+      uid: u.uid,
+      passwordSet: true
+    };
+
+    await setDoc(doc(db, "employees", u.uid), employeeData, { merge: true });
+
+    // Delete the old email-keyed document only after the UID document is saved.
+    if (old.id !== u.uid) {
+      try { await deleteDoc(old.ref); } catch (deleteError) {
+        console.warn("Could not delete the old employee document:", deleteError);
+      }
+    }
+
     return await getDoc(doc(db, "employees", u.uid));
-  } catch (e) { console.error(e); }
-  return null;
+  } catch (e) {
+    console.error("Unable to claim employee record:", e);
+    return null;
+  }
 }
 // decide: show "Set password" (first time) or "Login" (password already set)
 async function checkEmail(email) {
-  const d = await findEmployeeByEmail(email);
-  if (!d) return setStep("email", "This email is not registered. Please contact the administrator.");
-  const data = d.data();
-  // Admin-created records use the lowercase email as document ID. Once the employee
-  // sets a password, the record moves to a document whose ID is their uid.
-  const notClaimedYet = d.id.toLowerCase() === email.toLowerCase();
-  let hasPassword = !notClaimedYet || !!data.uid || data.passwordSet === true;
-  if (!hasPassword) {
-    try { hasPassword = (await fetchSignInMethodsForEmail(auth, email)).includes("password"); } catch (_) {}
+  const normalizedEmail = String(email || "").trim().toLowerCase();
+
+  if (!normalizedEmail) {
+    return setStep("email", "Enter your registered email address.");
   }
+
+  const d = await findEmployeeByEmail(normalizedEmail);
+
+  if (!d) {
+    return setStep("email", "This email is not registered. Please contact the administrator.");
+  }
+
+  const data = d.data() || {};
+
+  // Do not treat the document ID or UID alone as proof that a password exists.
+  // This is important for admin-created employee records that have not yet
+  // completed their first-time password setup.
+  let hasPassword = data.passwordSet === true;
+
+  // Check Firebase Auth when the project allows this lookup. Some Firebase
+  // projects enable Email Enumeration Protection, in which case this lookup
+  // may return no methods even when an account exists. The submit handler below
+  // handles that case safely if account creation reports email-already-in-use.
+  if (!hasPassword) {
+    try {
+      const methods = await fetchSignInMethodsForEmail(auth, normalizedEmail);
+      hasPassword = Array.isArray(methods) && methods.includes("password");
+    } catch (err) {
+      console.warn("Could not check Firebase sign-in methods:", err);
+    }
+  }
+
   setStep(hasPassword ? "login" : "setup");
 }
 
@@ -671,7 +712,7 @@ $("loginForm").addEventListener("submit", async e => {
     }
   } catch (err) {
     console.error(err);
-    if (err.code === "auth/email-already-in-use") setStep("login", "A password is already set for this email. Enter it to log in.");
+    if (err.code === "auth/email-already-in-use") setStep("login", "An account already exists for this email. Enter your existing password to log in.");
     else if (["auth/invalid-credential", "auth/wrong-password"].includes(err.code)) loginMsg("Incorrect password.");
     else if (err.code === "permission-denied") loginMsg("Unable to verify your email. Check Firestore rules.");
     else loginMsg(err.message || "Something went wrong.");
